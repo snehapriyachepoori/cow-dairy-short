@@ -1,0 +1,53 @@
+name: Expressive Cow Look-Test (4 Moods)
+on:
+  workflow_dispatch:
+
+jobs:
+  look_test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Mesa EGL and bpy 5.3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxkbcommon0 libsm6 libxi6 libxrender1 libxxf86vm1 libxfixes3
+          python3 -m venv /opt/bvenv
+          /opt/bvenv/bin/pip install --upgrade pip
+          /opt/bvenv/bin/pip install "bpy==5.3.*" numpy pillow
+
+      - name: Render 4 expressive cow frames (50% = 720x1280)
+        run: |
+          rm -rf expressive_look
+          mkdir -p expressive_look
+          /opt/bvenv/bin/python expressive_cow_test.py -- expressive_look 0.5
+
+      - name: Build 2x2 expression contact sheet
+        run: |
+          /opt/bvenv/bin/python -c "
+          import glob, os
+          from PIL import Image, ImageDraw
+          fs = sorted(glob.glob('expressive_look/*.png'))
+          ims = [Image.open(f).resize((540, 960)) for f in fs]
+          cols = 2; rows = (len(ims) + 1) // 2
+          sh = Image.new('RGB', (cols * 540, rows * 1000), (20, 20, 20))
+          d = ImageDraw.Draw(sh)
+          labels = ['1. PANIC (Frame 1 Ice Hook)', '2. SKEPTICAL (Picky Eater)', '3. TIRED / JULY HEAT', '4. BLISS (Sand Freestall)']
+          for i, im in enumerate(ims):
+              x, y = (i % cols) * 540, (i // cols) * 1000
+              sh.paste(im, (x, y + 40))
+              d.text((x + 16, y + 12), labels[i] if i < len(labels) else os.path.basename(fs[i]), fill=(255, 255, 255))
+          sh.save('expressive_look/contact_sheet.jpg', quality=92)
+          print('Saved expressive_look/contact_sheet.jpg with', len(ims), 'frames')
+          "
+
+      - name: Upload look-test frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: expressive-cow-look-test
+          path: expressive_look/
