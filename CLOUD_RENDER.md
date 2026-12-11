@@ -3,7 +3,18 @@
 Blender 5.3 is the Python package `bpy`: run every script with `/opt/bvenv/bin/python script.py -- args`
 (never `blender.exe`). Never render on the user's laptop.
 
-## Current task: LOOK GATE 1 (before any scene is built)
+## CURRENT TASK (replaces everything below): COW LOOK GATE in the bru3D comic-ink look
+The user REJECTED the rich/toy 3D look and the imported Quaternius models. The look is the bru3D comic-ink look
+from the toolset ONLY: `toon.py` (`setup_render`, `toon`, `ink`, `sphere`/`cyl`/`box`, `noink`) + `motion.py`
+(`walk`, `graze`, `idle`) + the new code-built cow `cow_kit.py`. Revert any toy/rich-look edits to `toon.py`,
+`nature.py` or `farm.py` (`git checkout 28a3062 -- toon.py nature.py` if they changed). Then:
+```
+/opt/bvenv/bin/python cow_ink_test.py -- look_cow_ink 0.5
+```
+Fix only Blender 5.3 API errors (minimal). Check: no horns, Holstein black patches on white, Jersey fawn, Brown
+Swiss grey; hooves on the grass; even dark outlines; bright friendly colours. Send all 6 stills, then stop and wait.
+
+## (old) LOOK GATE 1
 ```
 /opt/bvenv/bin/python animal_look_test.py -- look_nature ink 0.5     # proves nature.py works in Blender 5.3
 /opt/bvenv/bin/python cow_look_test.py -- look_gate1 0.5             # the cast in the A0 look
