@@ -15,8 +15,9 @@ from chatterbox.tts import ChatterboxTTS
 ref, out = sys.argv[1], sys.argv[2]
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 6
 lines = [l.strip() for l in open('script.txt', encoding='utf-8') if l.strip()][:n]
-STRONG = ("That's the", "That can dislocate", "Until you count", "Most farms pay", "Now the farm has")
-GAP = {'Rewind!': 1.0, 'Now the farm has everything.': 1.2, 'This one gets paid by it!': 0.5}
+STRONG = ("That's the", "That can rip", "Until you look", "Most people call", "Now this farm has", "Bonus trick:")
+GAP = {'Rewind!': 0.95, 'Now this farm has everything...': 1.15, 'This farm gets paid by it!': 0.55,
+       "Let's rewind to one cow and a bucket.": 0.45}
 model = ChatterboxTTS.from_pretrained(device='cpu')
 sr = model.sr
 parts = []

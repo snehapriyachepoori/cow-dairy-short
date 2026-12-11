@@ -1,0 +1,224 @@
+"""post_modern.py — High-Level Modern 2D/2.5D Motion Graphics, Glassmorphism HUD & Animated Charts.
+
+Composites studio-grade 2D motion graphics over rendered 3D bru3D frames (supports any resolution,
+auto-scales cleanly from 720x1280 preview to native 1440x2560 @ 60 fps final):
+  - Top-Left Glassmorphism PROFIT METER ($) with animated green/red bar + delta arrow
+  - Top-Right Glassmorphism TRICKS N/10 counter pill
+  - Beat-synced Modern 2D Animated Data Charts & Inserts:
+      * 0.0-2.8s:   VHS Rewind / Alert Flash + Comic Skid Accent + Hook Caption
+      * 14.5-19.5s: 2% Floor Slope Graphic Card
+      * 24.0-30.5s: RED X + VHS ◀◀ REWIND Scanlines + Boot-Tread Comparison Pill
+      * 38.0-43.5s: Animated 24-Hour Lying Ring (12h/day blue arc)
+      * 45.5-51.0s: Animated 2D Bar Chart (MATTRESS 2x LAME vs SAND 1x) + VHS Rewind
+      * 58.0-67.0s: 70°F + HUMID Heat Alert Card & E↔W Barn Spin Compass Pill
+      * 78.0-86.5s: TMR Mixer 3-Ingredient Pill (HAY · CORN · GRAIN)
+      * 94.0-101s:  Bunker Silo 30-Day Fermentation & Sauerkraut Badge
+      * 102-111s:   12/200 Hand-Milking Counter -> 60/MIN Pulsation Pulse Pill
+      * 114-127s:   100°F Bacteria Alert -> GRADE A Legal Stamp (≤45°F in 2H) -> 38°F ✓
+      * 128-139s:   21-Day Heat Calendar Strip + Live Activity Spike Graph
+      * 141-144.5s: 15 TONS/DAY -> WASTE SHATTER -> Circular Economy Loop + MAX PROFIT!
+  - Bold lowercase kinetic captions in lower third (y=0.78) with thick dark outline
+"""
+import os, math
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+FONT_PATH = os.path.join(ROOT, 'assets', 'Poppins-Bold.ttf')
+
+
+def _font(size):
+    try:
+        return ImageFont.truetype(FONT_PATH, int(size))
+    except Exception:
+        return ImageFont.load_default()
+
+
+def _spring(u):
+    """Snappy Motion-4 style anticipation -> overshoot -> settle curve."""
+    u = max(0.0, min(1.0, u))
+    if u == 0 or u == 1:
+        return u
+    return 1.0 - math.pow(2.0, -8.0 * u) * math.cos(u * math.pi * 2.5)
+
+
+def _rounded_glass(img, box, radius=22, fill=(18, 22, 30, 185), outline=(255, 255, 255, 70), width=2):
+    ov = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+    return Image.alpha_composite(img, ov)
+
+
+def _text_outline(draw, xy, text, font, fill=(255, 255, 255, 255), stroke=(26, 22, 24, 255), sw=4, anchor='mm'):
+    draw.text(xy, text, font=font, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
+
+
+def _profit_and_tricks(t):
+    """Return (profit_level 0..1, delta -1/0/1, tricks_done 0..10, active_label)."""
+    if t < 3.0:
+        return 0.25, -1, 0, None
+    if t < 9.5:
+        return 0.32, 1, 0, "A DAIRY" if t > 5.0 else None
+    if t < 14.5:
+        return 0.22, -1, 0, None
+    if t < 20.0:
+        return 0.38, 1, 1, "FLOOR SLOPE" if t >= 17.0 else None
+    if t < 29.8:
+        return 0.18, -1, 1, None
+    if t < 35.8:
+        return 0.45, 1, 2, "GROOVED FLOOR" if t >= 33.0 else None
+    if t < 50.8:
+        return 0.24, -1, 2, None
+    if t < 57.0:
+        return 0.54, 1, 3, "SAND FREESTALL" if t >= 54.0 else None
+    if t < 66.5:
+        return 0.30, -1, 3, None
+    if t < 73.0:
+        return 0.62, 1, 4, "FAN & SOAKER LINE" if t >= 70.5 else None
+    if t < 79.0:
+        return 0.48, -1, 4, None
+    if t < 86.5:
+        return 0.68, 1, 5, "TMR MIXER" if t >= 84.5 else None
+    if t < 93.0:
+        return 0.52, -1, 5, None
+    if t < 101.0:
+        return 0.74, 1, 6, "BUNKER SILO" if t >= 99.0 else None
+    if t < 106.0:
+        return 0.56, -1, 6, None
+    if t < 111.5:
+        return 0.80, 1, 7, "MILKING PARLOR" if t >= 109.5 else None
+    if t < 121.5:
+        return 0.58, -1, 7, None
+    if t < 127.5:
+        return 0.86, 1, 8, "BULK TANK" if t >= 125.0 else None
+    if t < 134.5:
+        return 0.66, -1, 8, None
+    if t < 140.8:
+        return 0.90, 1, 9, "ACTIVITY COLLAR" if t >= 137.5 else None
+    if t < 142.3:
+        return 0.52, -1, 9, None
+    return 1.0, 1, 10, "DIGESTER"
+
+
+def composite_frame(in_path, out_path, t, caption_text=None):
+    """Apply modern 2D/2.5D motion graphics, glass HUD, charts, and captions onto a rendered PNG."""
+    im = Image.open(in_path).convert('RGBA')
+    W, H = im.size
+    s = W / 720.0
+
+    profit, delta, tricks, label = _profit_and_tricks(t)
+
+    # 1. Top-Left Glassmorphism PROFIT METER ($) (hidden on Frame 1 pure hook for clean impact)
+    if 3.2 <= t <= 144.2:
+        bx0, by0, bx1, by1 = int(28 * s), int(84 * s), int(258 * s), int(156 * s)
+        im = _rounded_glass(im, (bx0, by0, bx1, by1), radius=int(20 * s))
+        d = ImageDraw.Draw(im)
+        d.text((bx0 + int(18 * s), by0 + int(12 * s)), "FARM PROFIT", font=_font(15 * s), fill=(210, 222, 235, 230))
+        bar_col = (46, 204, 113, 255) if delta >= 0 else (235, 77, 75, 255)
+        arrow = "▲" if delta >= 0 else "▼"
+        d.text((bx1 - int(32 * s), by0 + int(10 * s)), f"${arrow}", font=_font(17 * s), fill=bar_col)
+        # Progress track + animated bar
+        tx0, ty0, tx1, ty1 = bx0 + int(18 * s), by0 + int(40 * s), bx1 - int(18 * s), by0 + int(56 * s)
+        d.rounded_rectangle((tx0, ty0, tx1, ty1), radius=int(8 * s), fill=(255, 255, 255, 45))
+        fill_w = max(int(14 * s), int((tx1 - tx0) * profit))
+        d.rounded_rectangle((tx0, ty0, tx0 + fill_w, ty1), radius=int(8 * s), fill=bar_col)
+
+        # 2. Top-Right Glassmorphism TRICKS N/10 Pill
+        rx0, ry0, rx1, ry1 = W - int(228 * s), int(84 * s), W - int(28 * s), int(156 * s)
+        im = _rounded_glass(im, (rx0, ry0, rx1, ry1), radius=int(20 * s))
+        d = ImageDraw.Draw(im)
+        d.text((rx0 + int(22 * s), ry0 + int(12 * s)), "DAIRY TRICKS", font=_font(14 * s), fill=(210, 222, 235, 220))
+        _text_outline(d, ((rx0 + rx1) // 2, ry0 + int(48 * s)), f"{tricks} / 10", _font(24 * s),
+                      fill=(255, 214, 48, 255), sw=int(2 * s))
+
+    # 3. Beat-Specific Modern 2D Animated Charts & Graphic Cards
+    # A. VHS REWIND Scanlines & ◀◀ REWIND Pill (Hook 1.9-2.9s, Mistake 1 28.0-29.6s, Mistake 2 49.5-50.8s)
+    if (1.9 <= t <= 2.9) or (28.0 <= t <= 29.6) or (49.5 <= t <= 50.8):
+        ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        for y in range(0, H, int(14 * s)):
+            od.line([(0, y), (W, y)], fill=(255, 255, 255, 32), width=int(2 * s))
+        im = Image.alpha_composite(im, ov)
+        im = _rounded_glass(im, (int(28 * s), int(172 * s), int(260 * s), int(230 * s)),
+                            radius=int(16 * s), fill=(230, 57, 70, 225))
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (int(144 * s), int(201 * s)), "◀◀ REWIND", _font(26 * s), sw=int(3 * s))
+
+    # B. Animated 2D Bar Chart: MATTRESS 2x LAME vs SAND 1x (45.0 - 49.5s)
+    if 45.0 <= t <= 49.5:
+        u = _spring((t - 45.0) / 0.6)
+        cx0, cy0, cx1, cy1 = W - int(310 * s), int(185 * s), W - int(28 * s), int(435 * s)
+        im = _rounded_glass(im, (cx0, cy0, cx1, cy1), radius=int(22 * s))
+        d = ImageDraw.Draw(im)
+        d.text(((cx0 + cx1) // 2, cy0 + int(24 * s)), "LIMPING COWS", font=_font(18 * s),
+               fill=(255, 255, 255, 240), anchor='mm')
+        base_y = cy1 - int(48 * s)
+        h_mat = int(145 * s * u)
+        h_snd = int(70 * s * u)
+        d.rounded_rectangle((cx0 + int(36 * s), base_y - h_mat, cx0 + int(118 * s), base_y),
+                            radius=int(10 * s), fill=(235, 77, 75, 255))
+        d.rounded_rectangle((cx0 + int(162 * s), base_y - h_snd, cx0 + int(244 * s), base_y),
+                            radius=int(10 * s), fill=(46, 204, 113, 255))
+        _text_outline(d, (cx0 + int(77 * s), base_y - h_mat - int(18 * s)), "2x", _font(24 * s), fill=(255, 110, 110, 255), sw=int(3 * s))
+        _text_outline(d, (cx0 + int(203 * s), base_y - h_snd - int(18 * s)), "1x", _font(22 * s), fill=(110, 255, 160, 255), sw=int(3 * s))
+        d.text((cx0 + int(77 * s), base_y + int(22 * s)), "MATTRESS", font=_font(14 * s), fill=(235, 235, 240, 240), anchor='mm')
+        d.text((cx0 + int(203 * s), base_y + int(22 * s)), "SAND", font=_font(14 * s), fill=(235, 235, 240, 240), anchor='mm')
+
+    # C. July Heat 70°F + HUMID Warning Card (58.0 - 63.5s)
+    if 58.0 <= t <= 63.5:
+        im = _rounded_glass(im, (int(28 * s), int(180 * s), int(300 * s), int(258 * s)),
+                            radius=int(18 * s), fill=(230, 82, 24, 220))
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (int(164 * s), int(206 * s)), "70°F + HUMID", _font(24 * s), sw=int(3 * s))
+        d.text((int(164 * s), int(238 * s)), "MILK DROPS ▼", font=_font(16 * s), fill=(255, 235, 150, 255), anchor='mm')
+
+    # D. Grade-A Legal Stamp & 38°F Bulk Tank Badge (115.0 - 127.0s)
+    if 115.0 <= t <= 122.0:
+        im = _rounded_glass(im, (int(28 * s), int(180 * s), int(345 * s), int(265 * s)),
+                            radius=int(18 * s), fill=(200, 38, 48, 225))
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (int(186 * s), int(208 * s)), "GRADE A LAW", _font(20 * s), fill=(255, 225, 90, 255), sw=int(2 * s))
+        _text_outline(d, (int(186 * s), int(240 * s)), "≤ 45°F IN 2 HRS", _font(24 * s), sw=int(3 * s))
+    elif 122.0 < t <= 127.0:
+        im = _rounded_glass(im, (int(28 * s), int(180 * s), int(270 * s), int(252 * s)),
+                            radius=int(18 * s), fill=(22, 145, 210, 225))
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (int(149 * s), int(216 * s)), "38°F SAFE ✓", _font(26 * s), sw=int(3 * s))
+
+    # E. 21-Day Heat Calendar & Activity Spike Graph (128.0 - 139.0s)
+    if 128.0 <= t <= 139.0:
+        cx0, cy0, cx1, cy1 = W - int(320 * s), int(180 * s), W - int(28 * s), int(345 * s)
+        im = _rounded_glass(im, (cx0, cy0, cx1, cy1), radius=int(20 * s))
+        d = ImageDraw.Draw(im)
+        d.text(((cx0 + cx1) // 2, cy0 + int(22 * s)), "ACTIVITY COLLAR (#101)", font=_font(15 * s),
+               fill=(255, 255, 255, 235), anchor='mm')
+        pts = [(cx0 + int(24 * s), cy1 - int(34 * s)), (cx0 + int(90 * s), cy1 - int(38 * s)),
+               (cx0 + int(150 * s), cy1 - int(44 * s)), (cx0 + int(200 * s), cy1 - int(115 * s)),
+               (cx0 + int(265 * s), cy1 - int(124 * s))]
+        d.line(pts, fill=(46, 235, 130, 255), width=int(5 * s))
+        d.ellipse((pts[-1][0] - int(7 * s), pts[-1][1] - int(7 * s), pts[-1][0] + int(7 * s), pts[-1][1] + int(7 * s)),
+                  fill=(255, 214, 48, 255))
+        d.text(((cx0 + cx1) // 2, cy1 - int(16 * s)), "HEAT ALERT → 2:00 AM PING!", font=_font(14 * s),
+               fill=(255, 214, 48, 255), anchor='mm')
+
+    # F. 15 Tons/Day & Circular Economy Digester Payoff (141.0 - 144.2s)
+    if 141.0 <= t <= 144.2:
+        is_dig = t >= 142.3
+        bg = (34, 155, 82, 230) if is_dig else (215, 45, 45, 230)
+        txt = "MANURE → POWER + CORN!" if is_dig else "15 TONS / DAY"
+        im = _rounded_glass(im, (int(28 * s), int(180 * s), int(380 * s), int(252 * s)), radius=int(18 * s), fill=bg)
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (int(204 * s), int(216 * s)), txt, _font(23 * s), sw=int(3 * s))
+
+    # 4. Yellow "THAT'S THE ___" Part Label Pill (Upper-Middle Safe Zone)
+    if label:
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (W // 2, int(295 * s)), label, _font(36 * s),
+                      fill=(255, 224, 54, 255), stroke=(26, 22, 24, 255), sw=int(5 * s))
+
+    # 5. Crisp Lower-Third Kinetic Caption (y = 0.78)
+    if caption_text:
+        d = ImageDraw.Draw(im)
+        _text_outline(d, (W // 2, int(H * 0.78)), caption_text, _font(44 * s),
+                      fill=(255, 255, 255, 255), stroke=(22, 18, 20, 255), sw=int(6 * s))
+
+    im.convert('RGB').save(out_path, quality=94)

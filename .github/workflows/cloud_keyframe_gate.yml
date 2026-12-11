@@ -1,0 +1,63 @@
+name: 12-Frame Full Farm + Modern 2D/3D Visual Gate
+on:
+  workflow_dispatch:
+
+jobs:
+  keyframe_gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Mesa EGL and bpy 5.3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxkbcommon0 libsm6 libxi6 libxrender1 libxxf86vm1 libxfixes3
+          python3 -m venv /opt/bvenv
+          /opt/bvenv/bin/pip install --upgrade pip
+          /opt/bvenv/bin/pip install "bpy==5.3.*" numpy pillow
+
+      - name: Render 12 hero key frames across the 2:25 Short (50% = 720x1280)
+        run: |
+          rm -rf frames_gate12
+          mkdir -p frames_gate12
+          /opt/bvenv/bin/python render.py -- frames_gate12 0 1 1 0.5 "0.5,4.2,8.0,17.5,47.0,55.0,61.0,75.5,83.5,97.5,116.5,142.8"
+
+      - name: Composite Modern 2D Motion Graphics & Build 4x3 Contact Sheet
+        run: |
+          /opt/bvenv/bin/python -c "
+          import glob, os
+          from PIL import Image, ImageDraw
+          import post_modern as PM
+          times = [0.5, 4.2, 8.0, 17.5, 47.0, 55.0, 61.0, 75.5, 83.5, 97.5, 116.5, 142.8]
+          caps = ['doing the splits?!', 'one cow dairy', '200 cows!', 'floor slope', 'twice the limping!',
+                  'deep soft sand', '70°F oven!', 'picky eaters', 'spinning knives', 'tires touching tires',
+                  '100°F bacteria!', 'powers the farm!']
+          fs = sorted(glob.glob('frames_gate12/*.png'))
+          ims = []
+          for i, f in enumerate(fs):
+              t = times[i] if i < len(times) else 0.0
+              cap = caps[i] if i < len(caps) else ''
+              out_p = f.replace('.png', '_comp.png')
+              PM.composite_frame(f, out_p, t, caption_text=cap)
+              ims.append(Image.open(out_p).resize((360, 640)))
+          cols, rows = 4, 3
+          sh = Image.new('RGB', (cols * 360, rows * 676), (18, 20, 24))
+          d = ImageDraw.Draw(sh)
+          for i, im in enumerate(ims):
+              x, y = (i % cols) * 360, (i // cols) * 676
+              sh.paste(im, (x, y + 36))
+              d.text((x + 12, y + 10), f'#{i+1} t={times[i]}s - {caps[i]}', fill=(255, 255, 255))
+          sh.save('frames_gate12/contact_sheet.jpg', quality=92)
+          print('Saved frames_gate12/contact_sheet.jpg with', len(ims), 'frames')
+          "
+
+      - name: Upload 12-frame visual gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: dairy-12frame-visual-gate
+          path: frames_gate12/
