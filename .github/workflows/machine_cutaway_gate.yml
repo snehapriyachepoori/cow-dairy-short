@@ -1,0 +1,53 @@
+name: 4-Panel Real Machine Cutaway Visual Gate
+on:
+  workflow_dispatch:
+
+jobs:
+  machine_gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Mesa EGL and bpy 5.3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxkbcommon0 libsm6 libxi6 libxrender1 libxxf86vm1 libxfixes3
+          python3 -m venv /opt/bvenv
+          /opt/bvenv/bin/pip install --upgrade pip
+          /opt/bvenv/bin/pip install "bpy==5.3.*" numpy pillow
+
+      - name: Render 4 close-up machine cutaway frames (50% = 720x1280)
+        run: |
+          rm -rf machine_gate
+          mkdir -p machine_gate
+          /opt/bvenv/bin/python machine_cutaway_test.py -- machine_gate 0.5
+
+      - name: Build 2x2 machine cutaway contact sheet
+        run: |
+          /opt/bvenv/bin/python -c "
+          import glob, os
+          from PIL import Image, ImageDraw
+          fs = sorted(glob.glob('machine_gate/*.png'))
+          ims = [Image.open(f).resize((540, 960)) for f in fs]
+          cols, rows = 2, 2
+          sh = Image.new('RGB', (cols * 540, rows * 1000), (18, 20, 24))
+          d = ImageDraw.Draw(sh)
+          labels = ['1. BIOGAS ENGINE-GENERATOR CUTAWAY', '2. PULSATOR TEAT-CUP CUTAWAY (60/min)',
+                    '3. PLATE COOLER + 3,000-GAL BULK TANK', '4. TMR MIXER HELICAL AUGERS + KNIVES']
+          for i, im in enumerate(ims):
+              x, y = (i % cols) * 540, (i // cols) * 1000
+              sh.paste(im, (x, y + 40))
+              d.text((x + 16, y + 12), labels[i] if i < len(labels) else os.path.basename(fs[i]), fill=(255, 255, 255))
+          sh.save('machine_gate/contact_sheet.jpg', quality=92)
+          print('Saved machine_gate/contact_sheet.jpg with', len(ims), 'frames')
+          "
+
+      - name: Upload 4-panel machine cutaway gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: dairy-machine-cutaway-gate
+          path: machine_gate/

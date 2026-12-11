@@ -27,6 +27,7 @@ import toon as T
 import nature as N
 import farm as F
 import expressive_cow as EC
+import machines as MC
 import scene as S
 
 FPS = 60
@@ -216,11 +217,10 @@ def apply(shot, t):
     _set_vis(O['daisy_collar'], t >= 133.5 and t < 144.2)
     _set_vis(O['power_glow'], t >= 142.8 and t < 144.2)
 
-    # Spinning fans, TMR augers, drifting clouds, inflating digester dome, cracking WASTE stamp
+    # Spinning fans, real multi-part cutaway machines, drifting clouds, inflating digester dome, cracking WASTE stamp
     for bl in O['fan_blades']:
         bl.rotation_euler = (t * 14.0, 0, 0)
-    for ap in O['tmr_augers']:
-        ap.rotation_euler = (0, 0, t * 7.5)
+    MC.animate_machines(O, t)
     O['clouds'].location.x = math.sin(t * 0.04) * 8.0
     O['alley_scraper'].location.x = 5.0 - ((t * 1.4) % 10.0)
 

@@ -20,6 +20,7 @@ import toon as T
 import nature as N
 import farm as F
 import expressive_cow as EC
+import machines as MC
 
 O = {}
 
@@ -271,29 +272,10 @@ def _build_hero_barn():
 
 
 def _build_west_feed_and_silo():
-    """West (-12, +4): Red TMR Mixer Wagon (transparent tub + twin spinning knife augers) + Bunker Silo."""
+    """West (-12, +4): Real Cutaway Red TMR Mixer Wagon + Bunker Silo."""
     P = F.PAL
-    # TMR Mixer Wagon (-11.5, 1.5)
-    tmr = _piv('tmr_wagon', (-11.5, 1.5, 0))
-    m_red = F.toon('tmr_red', (0.82, 0.20, 0.18))
     m_whl = F.toon('tire_blk', (0.16, 0.16, 0.18))
-    T.ink(T.box('tmr_chassis', (4.4, 2.0, 0.35), (0, 0, 0.72), m_red, parent=tmr), 0.012)
-    # Transparent cutaway tub so spinning twin augers & knives are 100% visible!
-    tub = T.cyl('tmr_tub_glass', 1.35, 1.75, (0, 0, 1.75), T.glass('tmr_glass', (0.90, 0.35, 0.30), alpha=0.28),
-                parent=tmr, seg=24, r2=1.55)
-    T.ink(tub, 0.012)
-    O['tmr_augers'] = []
-    m_aug = F.toon('auger_steel', (0.84, 0.86, 0.89))
-    for ax in (-0.65, 0.65):
-        ap = _piv(f'auger_{ax}', (ax, 0, 1.65), parent=tmr)
-        T.ink(T.cyl(f'aug_c_{ax}', 0.18, 1.5, (0, 0, 0), m_aug, parent=ap, r2=0.08), 0.008)
-        for kz in (-0.45, 0.0, 0.45):
-            T.ink(T.box(f'aug_k_{ax}_{kz}', (0.85, 0.16, 0.06), (0, 0, kz), m_aug, parent=ap,
-                        rot=(0, math.radians(18), math.radians(kz * 120))), 0.006)
-        O['tmr_augers'].append(ap)
-    for wx in (-1.2, 1.2):
-        for wy in (-1.05, 1.05):
-            T.ink(T.cyl(f'tmr_w_{wx}_{wy}', 0.52, 0.32, (wx, wy, 0.52), m_whl, parent=tmr, rot=(math.radians(90), 0, 0)), 0.01)
+    MC.build_tmr_mixer_cutaway(O, loc=(-11.5, 1.5, 0))
 
     # Bunker Silo (-13, +9.5) — 3 concrete walls, olive-green silage, white plastic drape, domino tire grid!
     bs = _piv('bunker_silo', (-13.0, 9.5, 0))
@@ -311,30 +293,9 @@ def _build_west_feed_and_silo():
 
 
 def _build_east_parlor_and_tank():
-    """East (+11.5, +1.5): Herringbone Milking Parlor + Transparent Teat-Cup Cutaway + Plate Cooler + Bulk Tank."""
-    par = _piv('milking_parlor', (11.5, 1.5, 0))
-    m_st = F.toon('par_steel', (0.78, 0.82, 0.86))
-    m_fl = F.toon('par_floor', (0.56, 0.60, 0.64))
-    T.ink(T.box('par_base', (7.0, 6.4, 0.24), (0, 0, 0.12), m_fl, parent=par), 0.012)
-    # Angled herringbone rails
-    for i in range(4):
-        T.ink(T.cyl(f'hrail_{i}', 0.04, 1.6, (-2.2 + i * 1.3, -1.4, 1.15), m_st, parent=par,
-                    rot=(math.radians(90), 0, math.radians(35))), 0.008)
-
-    # Glass-front Milk House: Stainless Plate Cooler + 3,000-gal Stainless Bulk Tank
-    mh = _piv('milk_house', (12.0, 6.2, 0))
-    T.ink(T.box('mh_floor', (6.0, 4.4, 0.22), (0, 0, 0.11), m_fl, parent=mh), 0.012)
-    # Plate Cooler stack
-    pc = _piv('plate_cooler', (-1.8, -0.5, 0.22), parent=mh)
-    for i in range(7):
-        col = (0.94, 0.62, 0.30) if i < 3 else (0.36, 0.78, 0.96)
-        T.ink(T.box(f'plate_{i}', (0.06, 0.65, 1.15), (i * 0.11, 0, 0.75), F.toon(f'plm_{i}', col), parent=pc), 0.005)
-    # 3,000-gallon Stainless Horizontal Bulk Tank + glowing 38F screen
-    bt = _piv('bulk_tank', (1.1, 0.2, 0.22), parent=mh)
-    T.ink(T.cyl('bt_drum', 1.05, 3.2, (0, 0, 1.25), F.toon('bt_steel', (0.84, 0.87, 0.90)), parent=bt,
-                rot=(0, math.radians(90), 0)), 0.014)
-    T.ink(T.box('bt_screen', (0.55, 0.12, 0.36), (-1.65, -0.55, 1.55), _emit_mat('bt_blue', (0.20, 0.82, 0.98), 1.3), parent=bt), 0.006)
-    O['bt_agitator'] = _piv('bt_agitator', (0, 0, 1.25), parent=bt)
+    """East (+11.5, +1.5): Real Herringbone Parlor + Teat-Cup Pulsator Cutaway + Plate Cooler + Bulk Tank."""
+    MC.build_teat_cup_cutaway(O, loc=(11.5, 1.5, 0))
+    MC.build_milk_house_machines(O, loc=(12.0, 6.2, 0))
 
 
 def _build_southwest_digester():
@@ -355,10 +316,8 @@ def _build_southwest_digester():
                           scale=(1.0, 1.0, 0.58), seg=28), 0.016)
     O['dig_dome'] = dome
 
-    # Engine-Generator Container (-4.2, -12.0) + Glowing Power Wires!
-    gen = _piv('genset', (-4.2, -12.0, 0))
-    T.ink(T.box('gen_box', (3.6, 1.8, 2.0), (0, 0, 1.0), F.toon('gen_grn', (0.16, 0.44, 0.28)), parent=gen, bevel=0.04), 0.014)
-    T.ink(T.cyl('gen_stack', 0.16, 1.4, (1.1, 0, 2.4), F.toon('gen_st', (0.30, 0.32, 0.35)), parent=gen), 0.01)
+    # Real Cutaway Biogas Engine-Generator Container (-4.2, -12.0) + Glowing Power Wires!
+    MC.build_biogas_genset(O, loc=(-4.2, -12.0, 0))
 
     # Glowing golden power wire pulses connecting Genset -> Barn -> Parlor
     pw = _piv('power_glow', (0, 0, 0))
