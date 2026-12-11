@@ -3,16 +3,9 @@
 Blender 5.3 is the Python package `bpy`: run every script with `/opt/bvenv/bin/python script.py -- args`
 (never `blender.exe`). Never render on the user's laptop.
 
-## CURRENT TASK (replaces everything below): COW LOOK GATE in the bru3D comic-ink look
-The user REJECTED the rich/toy 3D look and the imported Quaternius models. The look is the bru3D comic-ink look
-from the toolset ONLY: `toon.py` (`setup_render`, `toon`, `ink`, `sphere`/`cyl`/`box`, `noink`) + `motion.py`
-(`walk`, `graze`, `idle`) + the new code-built cow `cow_kit.py`. Revert any toy/rich-look edits to `toon.py`,
-`nature.py` or `farm.py` (`git checkout 28a3062 -- toon.py nature.py` if they changed). Then:
-```
-/opt/bvenv/bin/python cow_ink_test.py -- look_cow_ink 0.5
-```
-Fix only Blender 5.3 API errors (minimal). Check: no horns, Holstein black patches on white, Jersey fawn, Brown
-Swiss grey; hooves on the grass; even dark outlines; bright friendly colours. Send all 6 stills, then stop and wait.
+## LOOK APPROVED (11 Dec 2026): look gate 1 in the rabbit-Short look, imported Quaternius cast
+The user approved the `look_gate1` stills (`cow_look_test.py`, `farm.LOOK = 'rabbit'`, commit 2929687) and REJECTED the
+code-built `cow_kit.py` cow (`cow_ink_test.py`). Use `farm.cow()` / `farm.farmer()` for the cast. See shot_plan.md A0.
 
 ## (old) LOOK GATE 1
 ```

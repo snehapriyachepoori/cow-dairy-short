@@ -79,10 +79,12 @@ Leaves and corn sway; clouds drift; **barn swallows** swoop in and out of the ba
 | 147.4–168.0 | golden hour; the farm lights come on at dusk powered by the digester |
 | 168.3–177.8 | soft early-summer morning, matching frame 1 for the loop |
 
-### A0. THE LOOK — APPROVED 11 Dec 2026: the rabbit-Short / bru3D comic-ink look
-**This block wins over the old A0/A5 text below.** The user rejected the flat pastel Blueprintoon look, a glossy toy-3D look and the imported Quaternius models, and approved the rabbit-Short look:
-- `toon.py` defaults exactly as in the rabbit Short: bright saturated colours, two-tone toon shading (`shade=0.72`), even dark ink outlines (Freestyle + `T.ink` hulls), paper grain.
-- Cows are code-built with `cow_kit.py` (+ `motion.py` gaits), checked with `cow_ink_test.py`.
+### A0. THE LOOK — APPROVED 11 Dec 2026 (look gate 1): the rabbit-Short look with the imported cast
+**This block wins over the old A0/A5 text below.** The user rejected the flat pastel Blueprintoon look, a glossy toy-3D look
+and the code-built `cow_kit.py` cow, and approved the stills of `cow_look_test.py -- look_gate1 0.5` (commit 2929687):
+- Cast = the CC0 Quaternius cow and farmer (`assets/models/`), recoloured in `farm.py` (horns removed, breed patches).
+- `farm.LOOK = 'rabbit'` (the default): `toon.py` defaults as in the rabbit Short: bright saturated colours, two-tone toon
+  shading (`shade=0.72`), thin black ink lines, paper grain. Palette = `farm.RABBIT`.
 - A bright, FULL world like the rabbit garden (lots of colourful readable props), not calm empty backgrounds.
 
 ### A0 (OLD, replaced above). THE LOOK: learned from Blueprintoon (craft only, nothing copied)
