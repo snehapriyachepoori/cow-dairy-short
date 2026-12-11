@@ -53,50 +53,50 @@ def _text_outline(draw, xy, text, font, fill=(255, 255, 255, 255), stroke=(26, 2
 
 
 def _profit_and_tricks(t):
-    """Return (profit_level 0..1, delta -1/0/1, tricks_done 0..10, active_label)."""
-    if t < 3.0:
+    """Exact 173.6s Chatterbox energy.json timings: (profit 0..1, delta, tricks 0..10, active_label)."""
+    if t < 3.1:
         return 0.25, -1, 0, None
-    if t < 9.5:
-        return 0.32, 1, 0, "A DAIRY" if t > 5.0 else None
-    if t < 14.5:
+    if t < 12.7:
+        return 0.32, 1, 0, "A DAIRY" if 6.5 <= t <= 9.0 else None
+    if t < 16.2:
         return 0.22, -1, 0, None
-    if t < 20.0:
-        return 0.38, 1, 1, "FLOOR SLOPE" if t >= 17.0 else None
-    if t < 29.8:
+    if t < 20.6:
+        return 0.38, 1, 1, "FLOOR SLOPE" if t >= 19.2 else None
+    if t < 28.2:
         return 0.18, -1, 1, None
-    if t < 35.8:
-        return 0.45, 1, 2, "GROOVED FLOOR" if t >= 33.0 else None
-    if t < 50.8:
+    if t < 34.7:
+        return 0.45, 1, 2, "GROOVED FLOOR" if t >= 33.6 else None
+    if t < 48.2:
         return 0.24, -1, 2, None
-    if t < 57.0:
+    if t < 55.4:
         return 0.54, 1, 3, "SAND FREESTALL" if t >= 54.0 else None
-    if t < 66.5:
+    if t < 65.5:
         return 0.30, -1, 3, None
-    if t < 73.0:
-        return 0.62, 1, 4, "FAN & SOAKER LINE" if t >= 70.5 else None
-    if t < 79.0:
+    if t < 70.0:
+        return 0.62, 1, 4, "FAN & SOAKER LINE" if t >= 68.2 else None
+    if t < 75.2:
         return 0.48, -1, 4, None
-    if t < 86.5:
-        return 0.68, 1, 5, "TMR MIXER" if t >= 84.5 else None
-    if t < 93.0:
+    if t < 81.8:
+        return 0.68, 1, 5, "TMR MIXER" if t >= 80.2 else None
+    if t < 86.0:
         return 0.52, -1, 5, None
-    if t < 101.0:
-        return 0.74, 1, 6, "BUNKER SILO" if t >= 99.0 else None
-    if t < 106.0:
+    if t < 97.4:
+        return 0.74, 1, 6, "BUNKER SILO" if t >= 96.0 else None
+    if t < 102.4:
         return 0.56, -1, 6, None
-    if t < 111.5:
-        return 0.80, 1, 7, "MILKING PARLOR" if t >= 109.5 else None
-    if t < 121.5:
+    if t < 108.1:
+        return 0.80, 1, 7, "MILKING PARLOR" if t >= 106.8 else None
+    if t < 115.3:
         return 0.58, -1, 7, None
-    if t < 127.5:
-        return 0.86, 1, 8, "BULK TANK" if t >= 125.0 else None
-    if t < 134.5:
+    if t < 120.6:
+        return 0.86, 1, 8, "BULK TANK" if t >= 119.3 else None
+    if t < 127.1:
         return 0.66, -1, 8, None
-    if t < 140.8:
-        return 0.90, 1, 9, "ACTIVITY COLLAR" if t >= 137.5 else None
-    if t < 142.3:
+    if t < 134.2:
+        return 0.90, 1, 9, "ACTIVITY COLLAR" if 131.5 <= t <= 133.2 else None
+    if t < 141.8:
         return 0.52, -1, 9, None
-    return 1.0, 1, 10, "DIGESTER"
+    return 1.0, 1, 10, "DIGESTER" if 155.8 <= t <= 157.5 else None
 
 
 def composite_frame(in_path, out_path, t, caption_text=None):
@@ -108,7 +108,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
     profit, delta, tricks, label = _profit_and_tricks(t)
 
     # 1. Top-Left Glassmorphism PROFIT METER ($) (hidden on Frame 1 pure hook for clean impact)
-    if 3.2 <= t <= 144.2:
+    if 3.2 <= t <= 167.5:
         bx0, by0, bx1, by1 = int(28 * s), int(84 * s), int(258 * s), int(156 * s)
         im = _rounded_glass(im, (bx0, by0, bx1, by1), radius=int(20 * s))
         d = ImageDraw.Draw(im)
@@ -131,8 +131,8 @@ def composite_frame(in_path, out_path, t, caption_text=None):
                       fill=(255, 214, 48, 255), sw=int(2 * s))
 
     # 3. Beat-Specific Modern 2D Animated Charts & Graphic Cards
-    # A. VHS REWIND Scanlines & ◀◀ REWIND Pill (Hook 1.9-2.9s, Mistake 1 28.0-29.6s, Mistake 2 49.5-50.8s)
-    if (1.9 <= t <= 2.9) or (28.0 <= t <= 29.6) or (49.5 <= t <= 50.8):
+    # A. VHS REWIND Scanlines & ◀◀ REWIND Pill (synced to 173.6s Chatterbox timings!)
+    if (3.1 <= t <= 4.3) or (27.8 <= t <= 28.6) or (47.7 <= t <= 48.5):
         ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
         for y in range(0, H, int(14 * s)):
@@ -143,9 +143,9 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(144 * s), int(201 * s)), "◀◀ REWIND", _font(26 * s), sw=int(3 * s))
 
-    # B. Animated 2D Bar Chart: MATTRESS 2x LAME vs SAND 1x (45.0 - 49.5s)
-    if 45.0 <= t <= 49.5:
-        u = _spring((t - 45.0) / 0.6)
+    # B. Animated 2D Bar Chart: MATTRESS 2x LAME vs SAND 1x (43.5 - 47.8s)
+    if 43.5 <= t <= 47.8:
+        u = _spring((t - 43.5) / 0.6)
         cx0, cy0, cx1, cy1 = W - int(310 * s), int(185 * s), W - int(28 * s), int(435 * s)
         im = _rounded_glass(im, (cx0, cy0, cx1, cy1), radius=int(22 * s))
         d = ImageDraw.Draw(im)
@@ -163,29 +163,29 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         d.text((cx0 + int(77 * s), base_y + int(22 * s)), "MATTRESS", font=_font(14 * s), fill=(235, 235, 240, 240), anchor='mm')
         d.text((cx0 + int(203 * s), base_y + int(22 * s)), "SAND", font=_font(14 * s), fill=(235, 235, 240, 240), anchor='mm')
 
-    # C. July Heat 70°F + HUMID Warning Card (58.0 - 63.5s)
-    if 58.0 <= t <= 63.5:
+    # C. July Heat 70°F + HUMID Warning Card (56.5 - 62.2s)
+    if 56.5 <= t <= 62.2:
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(300 * s), int(258 * s)),
                             radius=int(18 * s), fill=(230, 82, 24, 220))
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(164 * s), int(206 * s)), "70°F + HUMID", _font(24 * s), sw=int(3 * s))
         d.text((int(164 * s), int(238 * s)), "MILK DROPS ▼", font=_font(16 * s), fill=(255, 235, 150, 255), anchor='mm')
 
-    # D. Grade-A Legal Stamp & 38°F Bulk Tank Badge (115.0 - 127.0s)
-    if 115.0 <= t <= 122.0:
+    # D. Grade-A Legal Stamp & 38°F Bulk Tank Badge (109.5 - 120.5s)
+    if 109.5 <= t <= 115.3:
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(345 * s), int(265 * s)),
                             radius=int(18 * s), fill=(200, 38, 48, 225))
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(186 * s), int(208 * s)), "GRADE A LAW", _font(20 * s), fill=(255, 225, 90, 255), sw=int(2 * s))
         _text_outline(d, (int(186 * s), int(240 * s)), "≤ 45°F IN 2 HRS", _font(24 * s), sw=int(3 * s))
-    elif 122.0 < t <= 127.0:
+    elif 115.3 < t <= 120.5:
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(270 * s), int(252 * s)),
                             radius=int(18 * s), fill=(22, 145, 210, 225))
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(149 * s), int(216 * s)), "38°F SAFE ✓", _font(26 * s), sw=int(3 * s))
 
-    # E. 21-Day Heat Calendar & Activity Spike Graph (128.0 - 139.0s)
-    if 128.0 <= t <= 139.0:
+    # E. 21-Day Heat Calendar & Activity Spike Graph (121.0 - 132.5s)
+    if 121.0 <= t <= 132.5:
         cx0, cy0, cx1, cy1 = W - int(320 * s), int(180 * s), W - int(28 * s), int(345 * s)
         im = _rounded_glass(im, (cx0, cy0, cx1, cy1), radius=int(20 * s))
         d = ImageDraw.Draw(im)
@@ -200,9 +200,9 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         d.text(((cx0 + cx1) // 2, cy1 - int(16 * s)), "HEAT ALERT → 2:00 AM PING!", font=_font(14 * s),
                fill=(255, 214, 48, 255), anchor='mm')
 
-    # F. 15 Tons/Day & Circular Economy Digester Payoff (141.0 - 144.2s)
-    if 141.0 <= t <= 144.2:
-        is_dig = t >= 142.3
+    # F. 15 Tons/Day & Circular Economy Digester Payoff (135.6 - 157.2s)
+    if 135.6 <= t <= 157.2:
+        is_dig = t >= 141.8
         bg = (34, 155, 82, 230) if is_dig else (215, 45, 45, 230)
         txt = "MANURE → POWER + CORN!" if is_dig else "15 TONS / DAY"
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(380 * s), int(252 * s)), radius=int(18 * s), fill=bg)

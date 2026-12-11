@@ -60,11 +60,9 @@ def build_biogas_genset(O, loc=(-4.2, -12.0, 0)):
     T.ink(T.box('gen_back', (3.9, 0.14, 2.05), (0, 0.95, 1.24), m_grn, parent=gen), 0.012)
     T.ink(T.box('gen_roof', (4.0, 2.05, 0.14), (0, 0, 2.30), m_grn, parent=gen), 0.012)
     T.ink(T.box('gen_left', (0.14, 1.95, 2.05), (-1.92, 0, 1.24), m_grn, parent=gen), 0.012)
-    # Front cutaway glass panel with corner posts so the real engine inside is 100% unobstructed!
+    # Open cutaway front frame (no hazy front glass) so the real moving pistons & copper coils pop razor-sharp!
     for px in (-1.90, 1.90):
         T.ink(T.box(f'gen_fpost_{px}', (0.12, 0.12, 2.05), (px, -0.95, 1.24), m_grn, parent=gen), 0.008)
-    fg = T.box('gen_fglass', (3.65, 0.04, 1.95), (0, -0.95, 1.24), m_gl, parent=gen)
-    fg.visible_shadow = False
 
     # Engine Block + 4 Real Moving Pistons + Connecting Rods + Glowing Combustion Chambers
     eng = _piv('biogas_engine', (-0.55, 0.05, 0.24), parent=gen)
