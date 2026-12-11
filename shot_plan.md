@@ -45,7 +45,15 @@ A big family dairy in the rolling Midwest countryside (Wisconsin feel). **Origin
 - Alley scrapers: cable-driven steel blades in the back alleys and feed alleys.
 - **Important for beat 9:** the floor and the first (closed, low) barn are built with the long axis **north–south** (x −14.25..14.25, y −35..35). They are **turned to east–west on "you turn the barn east to west"**. Everything built before that line uses the N–S position; everything after uses the final E–W layout above.
 
-### A2. Surroundings (the frame is never empty)
+### A2. Surroundings: CLEAN AND SIMPLE (A0 look wins over the long list below)
+**Rule:** each shot's background is **2–4 big, readable shapes**, never a crowd of small props:
+- **Close shots:** one wall, fence or barn side, plus the ground, plus the sky. Nothing else.
+- **Medium shots:** add **one landmark** (the oak, the red barn or the digester dome) and one soft hill line.
+- **Wide shots:** the whole farm in big simple blocks: fields as flat colour areas with a few soft stripes, trees as 3–5 round blobs, the far hills as 2 pale layers.
+- **Fine detail only near the camera:** a few grass tufts, a pebble, a flower or two. Small far props (power poles, mailbox, church steeple, grain bins, round bales) appear **only when the camera is wide**, and then as simple shapes.
+- **Big flat colour areas** carry the "nothing blank" rule. A calm sage field with three tufts in front is NOT blank. An empty grey void IS.
+
+(older, busier list, use only as a menu of things to choose from:)
 - **Ground:** green grass with clover and dandelions, gravel drives, tyre ruts, and mud patches in spring; grass tufts, rocks and wildflowers along every edge, denser in the foreground (fine grass in the `NOINK` collection).
 - **Trees:** the big **oak tree** in the pasture (the hero landmark from frame 1), sugar maples, a woodlot on the hills, and a pine windbreak along the north edge.
 - **Farm life:** the old red bank barn with a white gambrel trim, a white farmhouse with a porch and swing, a blue glass-lined silo and a grey concrete stave silo by the old barn, grain bins, a machine shed, a red pickup truck, a skid steer, a line of white-wrapped round bales ("marshmallows"), a red mailbox at the road, a roadside **farm stand** with glass milk bottles and a cash box, power poles along the county road, a white church steeple and a neighbour farm on a far hill.
@@ -101,6 +109,15 @@ Barn red `#B22222` with white trim `#F7F5F0`, pasture green `#6DBE45`, corn gree
 | Farm-stand customer | Woman in a sun hat who buys a glass bottle of milk (hook only). |
 | Milk hauler | Driver of a stainless milk tanker truck; grey work shirt, a sample bottle and a clipboard. |
 | Vet | Woman in coveralls, arriving in a white pickup with a vet box (end only). |
+
+### B1b. ANIMATION STYLE: expressive and alive, like Blueprintoon (applies to every character)
+- **Animals are soft and rounded with expressive faces:** the cow model is smoothed (subdivision), eyes are big and readable, and the face area stays clean. Every reaction shows on the face and the ears.
+- **Every action has wind-up → action → follow-through:** a cow about to slip braces first; after a fall she shakes her head; a part that lands squashes a little and settles. Bigger and snappier on excited lines (D0), calmer on calm lines.
+- **Secondary motion all the time:** tail swish, ear flicks (one ear at a time), a head turn toward any new sound or object, chewing, breathing in the flank, a blink every 3–5 s. The farmer shifts his weight, glances at the part he's talking about, and wipes his hands.
+- **Reaction on every problem beat:** the character looks at the problem, then a **"?" or "!" bubble pops** over its head (white, bold dark outline, `M.sign3d`), with a little head jerk: "?" on confusion (picky cow staring at the hay, the farmer at the 21-day calendar), "!" on danger (the slip, the oven, the hot milk, the manure pile).
+- **Happy payoff on every fix:** after "That's the ___" the cow shows relief (ears forward, a contented chew, a slow blink, the tail relaxed); the farmer gives a small nod or thumbs-up. Short, never the same twice in a row.
+- **Props act too:** buckets wobble when set down, fans ramp up with a little shake, the mixer rocks as it starts, plastic billows before the tires press it flat.
+- **Timing comes from the voice:** reactions land on the stressed word; the energy map (`energy.json`) makes them bigger on excited lines.
 
 ### B2. Cow action library (each one is a named action with wind-up → peak → settle, 0.5–1.5 s, matched to real cow video)
 | Action | How a real cow does it |
@@ -397,6 +414,14 @@ Every action starts **on its word**. ⓖ = the lime ghost appears first (fades i
 | 178.1 | (cut to frame 1) | Loops into "If you **put** two cows…" | — | — | — |
 
 ---
+
+## E0. FRAMING RULES: CLOSE, like Blueprintoon (these win over the keys in E)
+- **Default = close or medium-close:** the subject (a cow, the farmer's hands, the part being built) fills **50–70 % of the frame**. Often only part of a structure is in shot: one stall, a corner of the barn, the mixer's auger, the tank valve.
+- **Wide shots are rare and short (≤ 1.5 s each)**, used only where the story is about size or layout: the herd drop ("two hundred cows"), the barn turning east to west, the trick-preview hold, the fake-ending farm reveal ("Now the farm has everything"), and the digester powering the farm. Every other key in E that is high or far (> ~10 m from its subject) is pulled in until the subject fills half the frame.
+- **Lens:** 35–45 mm for close shots (less wide-angle stretch, rounder animals); 28 mm only for the rare wides.
+- **Eye-level or slightly above (0.8–1.8 m)** for animal and people moments, the way a person on the farm would see it. High crane views only for the wides above.
+- **Moves stay small between close keys:** a slow push, a slide along the stall row, a tilt with a rising part. The voice dynamics in D0 still apply: faster pushes on excited lines, holds on "That's the ___".
+- **Re-check every key in E against these rules in the timing stage.** Where a key breaks them, move it closer, keep its target, and keep the camera speed limits.
 
 ## E. CAMERA KEYS (one continuous camera, `SHOTS = [('A', 0, END)]`)
 Catmull-Rom spline through every key; no stopping; speed < 6 m/s (the beauty orbit and big crane moves are long, so keep them under that); subject ≥ 1/4 of frame at the start and end of every move. Positions are approximate (x, y, z) in metres, aiming at the named target. Re-aim whenever an actor key moves.
