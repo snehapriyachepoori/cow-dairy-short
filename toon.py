@@ -55,7 +55,7 @@ def setup_render(res=(1080, 1920), fps=30, freestyle=True, line_px=1.6):
             if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('ink')
             ls.select_by_visibility = True
             ls.select_silhouette = True; ls.select_border = True; ls.select_crease = True
-            ls.linestyle.color = INK; ls.linestyle.thickness = line_px
+            ls.linestyle.color = lin(INK); ls.linestyle.thickness = line_px
             vl.freestyle_settings.crease_angle = math.radians(120)
             ni = bpy.data.collections.new('NOINK'); sc.collection.children.link(ni)        # fine detail (grass) gets no ink lines
             ls.select_by_collection = True; ls.collection = ni; ls.collection_negation = 'EXCLUSIVE'
@@ -173,7 +173,7 @@ def ink_mat():
     if 'INK' in MAT: return MAT['INK']
     m = bpy.data.materials.new('INK'); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
-    em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*INK, 1)
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*lin(INK), 1)
     out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0])
     m.use_backface_culling = True
     for a in ('use_backface_culling_shadow',):      # the outline shell must never shadow its own object

@@ -265,7 +265,7 @@ def play(root, t, clips, blend=0.2, fps=None):
         except Exception:
             try: setattr(owner, attr, v)
             except Exception: pass
-    for pb in O[arm_name].pose.bones:                     # blended quaternions must stay unit length
+    for pb in bpy.data.objects[arm_name].pose.bones:      # blended quaternions must stay unit length
         if pb.rotation_mode == 'QUATERNION': pb.rotation_quaternion.normalize()
 
 

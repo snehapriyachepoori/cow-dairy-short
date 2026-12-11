@@ -42,16 +42,19 @@ def toon(name, col, shade=SHADE):
 
 
 # ------------------------------------------------------------------ patterned toon (Holstein patches etc.)
-def toon_mask(name, col_a, col_b, scale=1.6, thresh=0.52, shade=SHADE, warp=0.6):
+def toon_mask(name, col_a, col_b, scale=1.6, thresh=0.52, shade=SHADE, warp=0.6, unit=1.0):
     """Flat 2-tone toon whose base colour switches between col_a and col_b by a big soft-edged noise mask in
-    object space, offset per object (Object Info Random), so every cow gets its own patches."""
+    object space, offset per object (Object Info Random), so every cow gets its own patches.
+    unit = metres per object-space unit (the rigged glb mesh lives in tiny units under a x100 armature)."""
     if name in T.MAT: return T.MAT[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear(); L = nt.links.new
     tc = nt.nodes.new('ShaderNodeTexCoord'); oi = nt.nodes.new('ShaderNodeObjectInfo')
     off = nt.nodes.new('ShaderNodeVectorMath'); off.operation = 'ADD'
     sc = nt.nodes.new('ShaderNodeVectorMath'); sc.operation = 'SCALE'; sc.inputs[3].default_value = 37.0
-    L(oi.outputs['Random'], sc.inputs[0]); L(tc.outputs['Object'], off.inputs[0]); L(sc.outputs[0], off.inputs[1])
+    us = nt.nodes.new('ShaderNodeVectorMath'); us.operation = 'SCALE'; us.inputs[3].default_value = unit
+    L(tc.outputs['Object'], us.inputs[0])
+    L(oi.outputs['Random'], sc.inputs[0]); L(us.outputs[0], off.inputs[0]); L(sc.outputs[0], off.inputs[1])
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale
     nz.inputs['Detail'].default_value = 1.5; nz.inputs['Roughness'].default_value = 0.45
     if 'Distortion' in nz.inputs: nz.inputs['Distortion'].default_value = warp
@@ -89,13 +92,13 @@ def _strip_material(o, mat_name):
     bm.to_mesh(o.data); bm.free()
 
 
-def breed_mats(breed, tag):
+def breed_mats(breed, tag, unit=1.0):
     if breed == 'holstein':
-        body = toon_mask(f'hol_body_{tag}', PAL['hol_white'], PAL['hol_black'], scale=1.5, thresh=0.53)
+        body = toon_mask(f'hol_body_{tag}', PAL['hol_white'], PAL['hol_black'], scale=1.5, thresh=0.53, unit=unit)
     elif breed == 'jersey':
-        body = toon_mask(f'jer_body_{tag}', PAL['jersey'], PAL['jersey_dark'], scale=0.7, thresh=0.72, warp=0.2)
+        body = toon_mask(f'jer_body_{tag}', PAL['jersey'], PAL['jersey_dark'], scale=0.7, thresh=0.72, warp=0.2, unit=unit)
     else:
-        body = toon_mask(f'bsw_body_{tag}', PAL['swiss'], PAL['swiss_light'], scale=0.8, thresh=0.75, warp=0.2)
+        body = toon_mask(f'bsw_body_{tag}', PAL['swiss'], PAL['swiss_light'], scale=0.8, thresh=0.75, warp=0.2, unit=unit)
     return {'main_light': body, 'main': body,
             'muzzle': toon('cow_muzzle', PAL['muzzle'] if breed == 'holstein' else PAL['hol_black']),
             'hooves': toon('cow_hoof', PAL['hoof']), 'eye_black': toon('cow_eye_black', (0.08, 0.07, 0.08)),
@@ -106,8 +109,11 @@ def cow(name, breed='holstein', loc=(0, 0, 0), face_deg=0.0, size=1.0, tag=None)
     """rigged Quaternius cow at real size, recoloured to a breed, horns removed, ear tags added.
     Returns the root empty (T.O[name]); animate with N.play(root, t, [('Walk', t0, t1), ...])."""
     root = N.load_animal(COW_GLB, name, height=COW_H * size, loc=loc, face_deg=face_deg, subsurf=1)
-    mats = breed_mats(breed, tag or breed)
-    for o in [c for c in root.children_recursive if c.type == 'MESH']:
+    meshes = [c for c in root.children_recursive if c.type == 'MESH']
+    bpy.context.view_layer.update()
+    unit = max(meshes, key=lambda o: len(o.data.vertices)).matrix_world.to_scale().x / size   # metres per unit
+    mats = breed_mats(breed, tag or breed, unit)
+    for o in meshes:
         _strip_material(o, 'Horns')
         for s in o.material_slots:
             if not s.material: continue
