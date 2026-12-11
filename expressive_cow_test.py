@@ -45,7 +45,7 @@ def build_stage():
     T.no_shadow(b3); T.noink(b3)
     w3 = T.box('bay3_wall', (9, 0.25, 4.2), (24, 3.2, 2.1), F.toon('barn_warm', (0.68, 0.36, 0.24)))
     T.no_shadow(w3); T.noink(w3)
-    N.thermometer('therm_july', (24.95, -0.3, 0.55), height=1.15, level=0.84)
+    N.thermometer('therm_july', (23.35, -0.55, 0.55), height=1.15, level=0.84)
 
     # Bay 4 (x=36): Deep golden sand freestall + steel stall divider loop + warm wood fence
     b4 = T.box('bay4_sand', (6.5, 5.5, 0.22), (36, 0, 0.08), F.toon('sand', (0.88, 0.74, 0.48)))

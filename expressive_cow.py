@@ -227,8 +227,8 @@ def _create_bubble_sign(name, symbol, parent, loc, rot):
         bar.visible_shadow = False; dot.visible_shadow = False
     else:
         top = T.box(f'{name}_q1', (0.095, 0.042, 0.036), (0, 0, 0.068), m_fg, parent=grp, bevel=0.01)
-        side = T.box(f'{name}_q2', (0.036, 0.042, 0.055), (0.032, 0, 0.032), m_fg, parent=grp, bevel=0.01)
-        mid = T.box(f'{name}_q3', (0.055, 0.042, 0.034), (0.008, 0, 0.004), m_fg, parent=grp, bevel=0.01)
+        side = T.box(f'{name}_q2', (0.036, 0.042, 0.055), (-0.032, 0, 0.032), m_fg, parent=grp, bevel=0.01)
+        mid = T.box(f'{name}_q3', (0.055, 0.042, 0.034), (-0.008, 0, 0.004), m_fg, parent=grp, bevel=0.01)
         dot = T.sphere(f'{name}_qdot', 0.024, (0, 0, -0.062), m_fg, parent=grp, seg=14)
         for p in (top, side, mid, dot):
             p.visible_shadow = False
@@ -258,7 +258,14 @@ def load_expressive_cow(name='daisy', breed='holstein', loc=(0, 0, 0), face_deg=
                 s.material = dm
 
     eye_c, eye_pts = _mat_centroid(cow_mesh, ['eye_white', 'eye_black'])
-    muz_c, muz_pts = _mat_centroid(cow_mesh, ['muzzle'])
+    _, raw_muz_pts = _mat_centroid(cow_mesh, ['muzzle'])
+    # Filter muzzle vertices to within 0.55m of eye_c so udder vertices (which share Muzzle mat) are excluded!
+    if eye_c and raw_muz_pts:
+        muz_pts = [p for p in raw_muz_pts if (p - eye_c).length < 0.55]
+        muz_c = sum(muz_pts, Vector((0, 0, 0))) / len(muz_pts) if muz_pts else None
+    else:
+        muz_pts = raw_muz_pts
+        muz_c = sum(muz_pts, Vector((0, 0, 0))) / len(muz_pts) if muz_pts else None
 
     anc = _make_head_anchor(arm, name)
     M_anc = anc.matrix_world.copy()
@@ -283,7 +290,7 @@ def load_expressive_cow(name='daisy', breed='holstein', loc=(0, 0, 0), face_deg=
     m_sclera = _gloss_mat(f'{name}_sclera', (0.99, 0.99, 0.97))
     m_pupil = _gloss_mat(f'{name}_pupil', (0.06, 0.04, 0.04))
     m_shine = _gloss_mat(f'{name}_shine', (1.0, 1.0, 1.0), emit=0.4)
-    m_lid = F.toon(f'{name}_lid', (0.20, 0.19, 0.22) if breed == 'holstein' else F.PAL['jersey_dark'])
+    m_lid = F.toon(f'{name}_lid', F.PAL['hol_white'] if breed == 'holstein' else F.PAL['jersey'])
     m_brow = _gloss_mat(f'{name}_brow', (0.08, 0.07, 0.08))
     m_tongue = F.toon(f'{name}_tongue', (0.96, 0.40, 0.46))
     m_sweat = _gloss_mat(f'{name}_sweat', (0.30, 0.84, 1.0), emit=0.18)
@@ -324,19 +331,21 @@ def load_expressive_cow(name='daisy', breed='holstein', loc=(0, 0, 0), face_deg=
         sh2 = T.sphere(f'{name}_shine2_{side}', 0.005, (sg * 0.008, 0.049, -0.009), m_shine, parent=ppiv, seg=10)
         sh1.visible_shadow = False; sh2.visible_shadow = False
 
-        # Upper & Lower Hemisphere Eyelids (clean horizontal eyelids rotating around local X!)
+        # Upper & Lower Hemisphere Eyelids (clean white lids + dark lash rim rotating around local X!)
         lup = bpy.data.objects.new(f'{name}_lidup_{side}', None)
         bpy.context.scene.collection.objects.link(lup)
         lup.parent = epiv
-        lup_m = _hemisphere(f'{name}_lidupm_{side}', 0.057, m_lid, lup, upper=True)
-        lup_m.scale = (0.91, 0.90, 1.06)
+        lup_m = _hemisphere(f'{name}_lidupm_{side}', 0.056, m_lid, lup, upper=True)
+        lup_m.scale = (0.91, 0.90, 1.05)
+        T.ink(lup_m, 0.004)
         rig['lids_up'][side] = lup
 
         llo = bpy.data.objects.new(f'{name}_lidlo_{side}', None)
         bpy.context.scene.collection.objects.link(llo)
         llo.parent = epiv
-        llo_m = _hemisphere(f'{name}_lidlom_{side}', 0.057, m_lid, llo, upper=False)
-        llo_m.scale = (0.91, 0.90, 1.06)
+        llo_m = _hemisphere(f'{name}_lidlom_{side}', 0.056, m_lid, llo, upper=False)
+        llo_m.scale = (0.91, 0.90, 1.05)
+        T.ink(llo_m, 0.004)
         rig['lids_lo'][side] = llo
 
         # Bold expressive floating comic brow right above each eye
@@ -424,31 +433,31 @@ def set_expression(root, mood='normal', gaze=(0.0, 0.0), badge=None, cam_loc=Non
     show_sweat = False
 
     if mood == 'panic':
-        pup_scale = 0.65         # tiny shocked pupils!
-        up_lid_rot = 82.0        # upper lid fully retracted (huge white eyes!)
-        lo_lid_rot = -82.0       # lower lid fully retracted
+        pup_scale = 0.62         # tiny shocked pupils!
+        up_lid_rot = 85.0        # upper lid fully retracted (huge white eyes!)
+        lo_lid_rot = -85.0       # lower lid fully retracted
         brow_z = 0.095
-        brow_tilt = -24.0        # high shocked arch
+        brow_tilt = -26.0        # high shocked arch
     elif mood == 'skeptical':
         pup_scale = 0.95
-        up_lid_rot = -10.0       # flat skeptical upper lid cutting across top of pupil!
-        lo_lid_rot = 10.0        # slight lower squint
+        up_lid_rot = 26.0        # flat skeptical upper lid covering top 35% of eye!
+        lo_lid_rot = -38.0       # slight lower squint
         brow_z = 0.066
-        brow_tilt = 18.0         # furrowed brow
+        brow_tilt = 22.0         # furrowed skeptical brow
     elif mood == 'tired':
         pup_scale = 0.88
-        up_lid_rot = -22.0       # heavy droopy exhausted eyelids
-        lo_lid_rot = -40.0
-        brow_z = 0.070
-        brow_tilt = -18.0        # sad/tired droop
+        up_lid_rot = 16.0        # heavy droopy exhausted upper lid (55% eye visible)
+        lo_lid_rot = -55.0
+        brow_z = 0.072
+        brow_tilt = -20.0        # sad/tired droop
         show_tongue = True
         show_sweat = True
     elif mood == 'bliss':
-        pup_scale = 1.05
-        up_lid_rot = -12.0       # relaxed upper lid
-        lo_lid_rot = 26.0        # happy raised lower eyelid cheek-smile!
-        brow_z = 0.084
-        brow_tilt = -8.0
+        pup_scale = 1.08
+        up_lid_rot = 36.0        # relaxed upper lid
+        lo_lid_rot = -12.0       # happy raised lower cheek-smile squint!
+        brow_z = 0.086
+        brow_tilt = -10.0
 
     for side, sg in (('L', -1.0), ('R', 1.0)):
         rig['lids_up'][side].rotation_euler = (math.radians(up_lid_rot), 0, 0)
