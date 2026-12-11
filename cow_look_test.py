@@ -34,9 +34,9 @@ def fence():
     wood = F.toon('fence', P['cream'])
     for i in range(9):
         x = -8 + i * 2.0
-        T.ink(T.box(f'post{i}', (0.12, 0.12, 1.3), (x, 4.0, 0.65), wood))
+        T.ink(T.box(f'post{i}', (0.12, 0.12, 1.3), (x, 4.0, 0.65), wood, bevel=0.025))
     for k, z in enumerate((0.45, 0.85, 1.2)):
-        T.ink(T.box(f'rail{k}', (16.2, 0.05, 0.14), (0, 3.94, z), wood))
+        T.ink(T.box(f'rail{k}', (16.2, 0.05, 0.14), (0, 3.94, z), wood, bevel=0.02))
 
 
 def oak(loc=(5.5, 6.5, 0)):
@@ -65,7 +65,7 @@ def shot(name, loc, tgt, lens):
 
 
 shot('1_wide.png', (2.8, -9.5, 1.7), (-0.3, 1.0, 0.9), 30)
-shot('2_close.png', (0.6, -2.4, 1.35), (-1.05, -0.25, 1.15), 40)
+shot('2_close.png', (-0.2, -3.2, 1.45), (-1.55, -0.75, 1.15), 40)
 # herd: 12 more cows behind the fence line area, mixed breeds, spaced so nobody overlaps
 for i in range(12):
     br = 'holstein' if i % 6 not in (2, 5) else ('jersey' if i % 6 == 2 else 'swiss')

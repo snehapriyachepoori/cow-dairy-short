@@ -10,6 +10,7 @@ from mathutils import Vector, Euler
 
 O, MAT = {}, {}
 INK = (0.04, 0.035, 0.04)
+HULL = True                              # False: ink() adds no outline shell (toy look)
 
 
 # ------------------------------------------------------------------ render setup
@@ -233,6 +234,7 @@ def open_box(name, size, loc, m, wall=0.03, parent=None):
 
 def ink(o, th=0.012):
     """Inverted-hull black outline (the thick contour line). th in metres: ~0.008 small props, 0.02 big sets."""
+    if not HULL: return o
     im = ink_mat()
     if im.name not in [x.name for x in o.data.materials if x]: o.data.materials.append(im)
     md = o.modifiers.new('ink', 'SOLIDIFY'); md.thickness = th; md.offset = 1.0
