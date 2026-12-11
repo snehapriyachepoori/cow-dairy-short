@@ -79,12 +79,11 @@ Leaves and corn sway; clouds drift; **barn swallows** swoop in and out of the ba
 | 147.4–168.0 | golden hour; the farm lights come on at dusk powered by the digester |
 | 168.3–177.8 | soft early-summer morning, matching frame 1 for the loop |
 
-### A0. THE LOOK — APPROVED 11 Dec 2026 (look gate 1): the rabbit-Short look
-**This block wins over the old A0/A5 text below.** The user rejected the flat pastel Blueprintoon look and a glossy toy-3D look, and approved the look of the rabbit-hutch Short:
-- `farm.LOOK = 'rabbit'` (the default): `toon.py` defaults exactly as in the rabbit Short: bright saturated colours, two-tone toon shading (`shade=0.72`), thin black ink lines (Freestyle 1.6 px at 1080 width + `T.ink` hull on built props), paper grain.
-- Palette = `farm.RABBIT` (sky `#8EC9F0`, pasture `#6DBE45`, barn red `#B22222`, white trim `#F7F5F0`, Holstein `#222226`/`#F7F5F0`, Jersey `#C98B4E`, cap `#3C7A3C`, denim `#4A6FA5`, jeans `#34507A`, black boots).
+### A0. THE LOOK — APPROVED 11 Dec 2026: the rabbit-Short / bru3D comic-ink look
+**This block wins over the old A0/A5 text below.** The user rejected the flat pastel Blueprintoon look, a glossy toy-3D look and the imported Quaternius models, and approved the rabbit-Short look:
+- `toon.py` defaults exactly as in the rabbit Short: bright saturated colours, two-tone toon shading (`shade=0.72`), even dark ink outlines (Freestyle + `T.ink` hulls), paper grain.
+- Cows are code-built with `cow_kit.py` (+ `motion.py` gaits), checked with `cow_ink_test.py`.
 - A bright, FULL world like the rabbit garden (lots of colourful readable props), not calm empty backgrounds.
-- Approved stills: `cow_look_test.py -- look_gate1 0.5` at commit 2929687.
 
 ### A0 (OLD, replaced above). THE LOOK: learned from Blueprintoon (craft only, nothing copied)
 Studied 11 Dec 2026: Blueprintoon (46K subs, "Every setup fails first. Then we fix it."). Its corn snake Short has 9.8M views, its raccoon / chicken wire Short 209K. It uses the same build format as us; the look is what lifts it.
