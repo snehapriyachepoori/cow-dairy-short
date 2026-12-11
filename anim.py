@@ -118,11 +118,32 @@ CAM_KEYS = [
     (129.0, (1.8, -3.2, 1.40),    (0.0, -0.8, 1.10),   40),
     (133.0, (16.5, -10.0, 2.6),   (18.8, -6.2, 2.2),   38),
     (136.5, (2.2, -3.6, 1.45),    (0.0, -0.6, 1.12),   40),
-    # 139-145s+: Fake Ending Orbit -> Manure Mountain + WASTE Stamp -> Digester + Methane Micro -> Loop!
+    # 139-145s+: Fake Ending Orbit -> Manure Mountain + Cracking WASTE + Green-Dome Digester + Glowing Power -> Loop!
     (140.2, (16.0, -22.0, 14.0),  (0.0, -2.0, 1.5),    30),
-    (142.2, (-5.8, -11.2, 2.6),   (-9.5, -6.5, 1.8),   36),
+    (142.2, (-1.2, -20.5, 6.4),   (-8.0, -10.2, 2.2),  34),
     (145.0, (1.55, -2.35, 1.35),  (0.05, 0.0, 1.05),   40),
 ]
+
+
+# Beats where the camera MUST lock onto Daisy's actual animated Head bone (Face-First Visibility Law!)
+def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head):
+    if t < 2.9 or (21.5 <= t <= 29.0) or t >= 144.2:
+        # Hook & Ice-Split Panic Close-Up (proven v3 framing!)
+        return daisy_head + Vector((1.75, -2.55, 0.26)), daisy_head + Vector((0.05, 0.0, -0.14)), 38.0
+    if 3.2 <= t <= 5.8:
+        # Pasture Hand-Milking with Daisy's happy face + Farmer + Milk Pail + Fence + Oak!
+        return daisy_head + Vector((2.2, -3.1, 0.45)), daisy_head + Vector((0.35, -0.15, -0.25)), 36.0
+    if 34.0 <= t <= 63.0:
+        # Concrete / Mattress Slip / Sand Bliss / July Heat Oven (Daisy's expressive face + stall/thermometer!)
+        off = Vector((1.95, -2.85, 0.36)) if t >= 57.0 else Vector((1.80, -2.65, 0.30))
+        return daisy_head + off, daisy_head + Vector((0.15, 0.0, -0.14)), 38.0
+    if 72.5 <= t <= 78.2:
+        # Picky Eater at Feed Bunk (zero wall occlusion, crisp skeptical face + bunk!)
+        return daisy_head + Vector((1.70, -2.45, 0.35)), daisy_head + Vector((0.05, 0.0, -0.15)), 38.0
+    if 127.0 <= t <= 131.2 or 135.5 <= t <= 138.8:
+        # Activity Collar on Daisy's neck
+        return daisy_head + Vector((1.80, -2.55, 0.30)), daisy_head + Vector((0.05, 0.0, -0.12)), 38.0
+    return cam_loc, cam_tgt, lens
 
 
 def _cam_at(t):
@@ -276,6 +297,13 @@ def apply(shot, t):
         mood, gaze, badge = 'bliss', (4, 2), None
 
     bpy.context.view_layer.update()
+    # Apply Face-First Head-Tracking Camera Override so Daisy's expressive face is 100% centered!
+    daisy_head = EC.RIGS['daisy']['anchor'].matrix_world.translation.copy()
+    cam_loc, cam_tgt, lens = _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head)
+    T.look(cam, cam_loc, cam_tgt, lens=lens)
+    # Place 3D thermometer right beside Daisy's head during July Heat beat
+    if 58.0 <= t <= 72.5:
+        O['therm'].location = daisy_head + Vector((-0.85, 0.55, -0.55))
     EC.set_expression(daisy, mood=mood, gaze=gaze, badge=badge, cam_loc=cam_loc)
 
     # 4. Animate Rosie, Swiss, Herd & Farmer
