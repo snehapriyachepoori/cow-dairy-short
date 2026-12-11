@@ -384,6 +384,7 @@ def _build_cast():
         hz = 0.24 if (-8 < hx < 8 and -6 < hy < 6) else 0.0
         c = F.cow(f'herd_{i}', br, loc=(hx, hy, hz), face_deg=hd, size=0.94 + (i % 3) * 0.04, tag=f'h{i}')
         for m in [o for o in c.children_recursive if o.type == 'MESH']:
+            T.noink(m)
             for md in m.modifiers:
                 if md.type == 'SUBSURF':
                     md.levels = 0; md.render_levels = 0

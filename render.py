@@ -18,7 +18,7 @@ out = os.path.abspath(A[0]); a, b, st = int(A[1]), int(A[2]), int(A[3])
 scale = float(A[4]) if len(A) > 4 else 1.0
 os.makedirs(out, exist_ok=True)
 sc = S.build()
-sc.render.resolution_percentage = int(100 * scale); sc.eevee.taa_render_samples = 16
+sc.render.resolution_percentage = int(100 * scale); sc.eevee.taa_render_samples = 6
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'
 frames = range(a, b, st)
 if len(A) > 5: frames = [int(round(float(x) * FPS)) for x in A[5].split(',')]
