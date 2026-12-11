@@ -1,0 +1,552 @@
+[
+ {
+  "line": "If you put two cows in a pasture and sell their milk, you already have a dairy.",
+  "mood": "calm",
+  "s": 0.0,
+  "e": 3.54,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But now you want two hundred cows.",
+  "mood": "problem",
+  "s": 3.86,
+  "e": 5.28,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "Then spring turns the pasture to mud, and their hooves go soft.",
+  "mood": "calm",
+  "s": 5.7,
+  "e": 8.68,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "So you pour concrete, tilted two percent so it drains.",
+  "mood": "calm",
+  "s": 8.96,
+  "e": 11.46,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the floor slope.",
+  "mood": "strong",
+  "s": 12.08,
+  "e": 13.08,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But you made it smooth, so it's easy to scrape.",
+  "mood": "problem",
+  "s": 13.38,
+  "e": 15.4,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "One icy morning, her back legs shoot apart like she's on a skating rink!",
+  "mood": "excited",
+  "s": 15.76,
+  "e": 19.0,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "That can dislocate her hip.",
+  "mood": "strong",
+  "s": 19.38,
+  "e": 20.72,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Rewind!",
+  "mood": "excited",
+  "s": 21.02,
+  "e": 21.4,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "You cut grooves, half an inch deep, four inches apart.",
+  "mood": "calm",
+  "s": 22.34,
+  "e": 24.98,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Now her hooves grip, like the tread on your boots.",
+  "mood": "calm",
+  "s": 25.28,
+  "e": 27.32,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the grooved floor.",
+  "mood": "strong",
+  "s": 27.78,
+  "e": 28.8,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But concrete is hard, so she won't lie down.",
+  "mood": "problem",
+  "s": 29.18,
+  "e": 31.24,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "And she needs twelve hours a day off her feet.",
+  "mood": "calm",
+  "s": 31.46,
+  "e": 33.48,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "So you buy her soft rubber mattresses.",
+  "mood": "calm",
+  "s": 33.76,
+  "e": 35.46,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But standing up, she slips, and mattress farms get twice the limping cows!",
+  "mood": "excited",
+  "s": 35.86,
+  "e": 39.2,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "Rewind!",
+  "mood": "excited",
+  "s": 39.56,
+  "e": 39.9,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "Instead, you fill each stall with deep, soft sand.",
+  "mood": "calm",
+  "s": 40.98,
+  "e": 43.26,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the freestall.",
+  "mood": "strong",
+  "s": 43.7,
+  "e": 44.34,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But in July, the barn turns into an oven!",
+  "mood": "excited",
+  "s": 44.34,
+  "e": 46.76,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "At just seventy degrees and sticky, her milk already drops.",
+  "mood": "calm",
+  "s": 46.76,
+  "e": 49.52,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "So you swing the barn east to west, so the sun hits the roof, not her.",
+  "mood": "calm",
+  "s": 49.52,
+  "e": 53.22,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Then giant fans over the stalls, and sprinklers soak her back.",
+  "mood": "calm",
+  "s": 53.22,
+  "e": 56.24,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the fan and soaker line.",
+  "mood": "strong",
+  "s": 56.24,
+  "e": 58.0,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But cows are picky. She licks up the grain and leaves the hay.",
+  "mood": "problem",
+  "s": 58.0,
+  "e": 61.1,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "So it all goes into a wagon with spinning augers and knives.",
+  "mood": "calm",
+  "s": 61.1,
+  "e": 63.9,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Hay, corn and grain, chopped and mixed, so every bite is the same.",
+  "mood": "calm",
+  "s": 63.9,
+  "e": 67.5,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the TMR mixer.",
+  "mood": "strong",
+  "s": 67.5,
+  "e": 68.74,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But corn only grows in summer, and cows eat all year.",
+  "mood": "problem",
+  "s": 68.74,
+  "e": 72.2,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "So you chop it green, pile it high, and drive tractors over it.",
+  "mood": "calm",
+  "s": 72.2,
+  "e": 75.56,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Plastic on top, tires touching tires, so no air gets in.",
+  "mood": "calm",
+  "s": 75.56,
+  "e": 78.84,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "A month later, it's sour like sauerkraut, and it keeps all year.",
+  "mood": "calm",
+  "s": 78.84,
+  "e": 81.86,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the bunker silo.",
+  "mood": "strong",
+  "s": 81.86,
+  "e": 84.44,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But milking two hundred cows by hand would take all day.",
+  "mood": "problem",
+  "s": 84.44,
+  "e": 87.44,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "So she walks into a parlor, and four cups pull and rest, sixty times a minute.",
+  "mood": "calm",
+  "s": 87.44,
+  "e": 91.74,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the milking parlor.",
+  "mood": "strong",
+  "s": 91.74,
+  "e": 93.1,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But milk comes out at a hundred degrees. A hot tub for bacteria!",
+  "mood": "excited",
+  "s": 93.1,
+  "e": 96.64,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "You've got two hours to get it under forty-five, or you can't sell it.",
+  "mood": "calm",
+  "s": 96.64,
+  "e": 99.9,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "So it rushes through a cooler into a steel tank that keeps stirring.",
+  "mood": "calm",
+  "s": 99.9,
+  "e": 103.48,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the bulk tank.",
+  "mood": "strong",
+  "s": 103.48,
+  "e": 104.5,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "But she can only get pregnant for twelve hours, every three weeks.",
+  "mood": "problem",
+  "s": 104.5,
+  "e": 107.94,
+  "cam": 1.2,
+  "arrive": 0.25,
+  "stagger": 0.08,
+  "shake": 0.0
+ },
+ {
+  "line": "So she wears a collar. In heat, she walks way more, and your phone buzzes.",
+  "mood": "calm",
+  "s": 107.94,
+  "e": 112.28,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the activity collar.",
+  "mood": "strong",
+  "s": 112.28,
+  "e": 113.88,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Now the farm has everything.",
+  "mood": "strong",
+  "s": 113.88,
+  "e": 116.76,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Until you count the manure.",
+  "mood": "strong",
+  "s": 116.76,
+  "e": 118.34,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "Fifteen tons of it. Every single day!",
+  "mood": "excited",
+  "s": 118.34,
+  "e": 120.82,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "Most farms pay to get rid of it.",
+  "mood": "strong",
+  "s": 120.82,
+  "e": 122.34,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "This one gets paid by it!",
+  "mood": "excited",
+  "s": 122.34,
+  "e": 124.32,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "A scraper shoves it into a sealed tank, where bacteria gobble it up and burp out gas!",
+  "mood": "excited",
+  "s": 124.32,
+  "e": 128.5,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "That gas spins an engine that powers the whole farm!",
+  "mood": "excited",
+  "s": 128.5,
+  "e": 130.98,
+  "cam": 1.6,
+  "arrive": 0.2,
+  "stagger": 0.05,
+  "shake": 0.04
+ },
+ {
+  "line": "And what's left feeds the cornfield, which feeds the cows.",
+  "mood": "calm",
+  "s": 130.98,
+  "e": 134.5,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "That's the digester.",
+  "mood": "strong",
+  "s": 134.84,
+  "e": 135.5,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "And that collar? It also counts how long she chews her cud.",
+  "mood": "calm",
+  "s": 135.5,
+  "e": 138.58,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "About eight hours a day. If it drops, call the vet.",
+  "mood": "strong",
+  "s": 138.58,
+  "e": 141.06,
+  "cam": 0.35,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ },
+ {
+  "line": "And that's how two cows in a pasture",
+  "mood": "calm",
+  "s": 141.06,
+  "e": 142.08,
+  "cam": 1.0,
+  "arrive": 0.3,
+  "stagger": 0.12,
+  "shake": 0.0
+ }
+]

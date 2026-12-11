@@ -1,0 +1,11 @@
+frames/
+frames_check/
+final/
+logs/
+review/
+*.mp4
+__pycache__/
+render_status.txt
+shots_full.json
+check_final/
+build-it-right-shorts.zip

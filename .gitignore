@@ -1,0 +1,14 @@
+*.zip
+voice_samples/
+voice_full/
+liam_variants/
+voice_rick_test.wav
+frames*/
+final/
+look_gate*/
+review/
+*.mp4
+__pycache__/
+_l.wav
+_p.wav
+voice_raw.wav

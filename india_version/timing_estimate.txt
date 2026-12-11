@@ -1,0 +1,59 @@
+ 1    0.0-   5.3 (18w) If you tie two cows under a neem tree and sell the milk, you already have a dairy.
+ 2    5.6-   7.4 ( 6w) No shed, no machines, no bills.
+ 3    7.7-   9.4 ( 6w) But now you want fifty cows.
+ 4    9.7-  13.5 (13w) When the monsoon comes, they stand in mud, and their hooves go soft.
+ 5   13.8-  18.3 (15w) So you pour a raised cement floor, tilted one inch in forty toward a gutter.
+ 6   18.6-  19.7 ( 4w) That's the floor slope.
+ 7   20.0-  23.0 (10w) But you made it smooth, so it's easy to wash.
+ 8   23.3-  26.8 (12w) One wet morning, her back legs slide apart, and down she goes.
+ 9   27.1-  28.6 ( 5w) That can dislocate her hip.
+10   28.9-  29.2 ( 1w) Rewind.
+11   30.7-  33.6 (10w) Before the cement sets, you drag a broom across it.
+12   33.9-  37.1 (11w) The ridges grip her hooves like the sole of your sandal.
+13   37.4-  38.6 ( 4w) That's the grooved floor.
+14   38.9-  42.5 (12w) But in May, the tin roof turns the shed into an oven.
+15   42.8-  46.9 (14w) She pants, eats less, and up to a quarter of your milk is gone.
+16   47.2-  51.6 (15w) So you turn the shed east to west, and the sun only crosses the roof.
+17   51.9-  57.2 (18w) You raise the roof in the middle so hot air escapes, and fans blow through a fine mist.
+18   57.5-  59.2 ( 6w) That's the fan and fogger line.
+19   59.5-  61.3 ( 6w) But tied cows can't reach water.
+20   61.6-  65.1 (12w) So you untie them, and open half the shed into a yard.
+21   65.4-  66.3 ( 3w) That's loose housing.
+22   66.6-  69.0 ( 8w) But fodder thrown on the floor gets trampled.
+23   69.3-  72.5 (11w) So you build a long trough, two feet for every cow.
+24   72.8-  73.7 ( 3w) That's the manger.
+25   74.0-  76.6 ( 9w) She still picks the leaves and leaves the stalks.
+26   76.9-  80.2 (11w) So you feed it through two spinning blades. Chop, chop, chop.
+27   80.5-  84.0 (12w) Now she eats it all, instead of wasting up to a quarter.
+28   84.3-  85.5 ( 4w) That's the chaff cutter.
+29   85.8-  88.1 ( 8w) But by summer, the green fodder runs out.
+30   88.4-  93.7 (18w) So in the rains, you chop your maize, pack it in a pit, and seal out the air.
+31   94.0-  97.6 (12w) In forty-five days, it turns sour like pickle, and keeps for months.
+32   97.9-  99.0 ( 4w) That's the silage pit.
+33   99.3- 102.0 ( 9w) But milking fifty cows by hand takes all morning.
+34  102.3- 106.1 (13w) So four cups pull and rest on her teats, sixty times a minute.
+35  106.4- 107.6 ( 4w) Six minutes a cow.
+36  107.9- 109.1 ( 4w) That's the milking machine.
+37  109.4- 112.9 (12w) But you leave the milk cans in the shade for the van.
+38  113.2- 117.6 (15w) In this heat, milk sours in three or four hours, and the dairy rejects it.
+39  117.9- 118.2 ( 1w) Rewind.
+40  119.7- 123.8 (14w) Instead, the milk flows into a steel tank that chills it to four degrees.
+41  124.1- 125.6 ( 5w) That's the bulk milk cooler.
+42  125.9- 130.0 (14w) But a cow can get pregnant for only about twelve hours every three weeks.
+43  130.3- 132.6 ( 8w) Miss it, and you wait three more weeks.
+44  132.9- 137.7 (16w) So she wears a collar. In heat, she walks much more, and it pings your phone.
+45  138.0- 139.1 ( 4w) That's the activity collar.
+46  139.4- 140.9 ( 5w) Now the farm has everything.
+47  142.7- 144.2 ( 5w) Until you count the dung.
+48  144.5- 148.0 (12w) Fifty cows drop half a tonne a day, and it breeds flies.
+49  148.3- 150.4 ( 7w) Most people think cow dung is waste.
+50  150.7- 151.2 ( 2w) It isn't.
+51  151.5- 155.1 (12w) Mix it with water and pour it into a sealed dome underground.
+52  155.4- 158.6 (11w) With no air, bacteria eat the dung and breathe out gas.
+53  158.9- 162.4 (12w) The gas lights your stove and runs a generator for the machines.
+54  162.7- 166.0 (11w) And the slurry feeds your maize field, which feeds your cows.
+55  166.3- 167.5 ( 4w) That's the biogas plant.
+56  167.8- 171.0 (11w) And that collar also counts how long she chews her cud.
+57  171.3- 174.5 (11w) About eight hours a day. If it drops, call the vet.
+58  174.8- 177.5 ( 9w) And that's how two cows under a neem tree
+words 532 est end 177.8 s

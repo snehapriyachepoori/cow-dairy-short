@@ -1,0 +1,59 @@
+ 1    0.0-   5.0 (17w) If you put two cows in a pasture and sell the milk, you already have a dairy.
+ 2    5.3-   7.1 ( 6w) No barn, no machines, no bills.
+ 3    7.4-   9.4 ( 7w) But now you want two hundred cows.
+ 4    9.7-  13.8 (14w) In the spring thaw, the pasture turns to mud, and their hooves go soft.
+ 5   14.1-  18.0 (13w) So you pour a concrete floor, sloped about two percent so it drains.
+ 6   18.3-  19.4 ( 4w) That's the floor slope.
+ 7   19.7-  22.7 (10w) But you made it smooth, so it's easy to scrape.
+ 8   23.0-  26.5 (12w) One icy morning, her back legs slide apart, and down she goes.
+ 9   26.8-  28.3 ( 5w) That can dislocate her hip.
+10   28.6-  28.9 ( 1w) Rewind.
+11   30.4-  33.6 (11w) You cut grooves, half an inch deep and four inches apart.
+12   33.9-  36.9 (10w) They grip her hooves like the tread on your boots.
+13   37.2-  38.3 ( 4w) That's the grooved floor.
+14   38.6-  41.3 ( 9w) But concrete is hard, so she won't lie down.
+15   41.6-  44.8 (11w) And she needs about twelve hours a day off her feet.
+16   45.1-  46.9 ( 6w) So you buy soft rubber mattresses.
+17   47.2-  51.6 (15w) But getting up, she slips, and farms on mattresses have twice as many lame cows.
+18   51.9-  52.2 ( 1w) Rewind.
+19   53.7-  56.0 ( 8w) Instead, you fill each stall with deep sand.
+20   56.3-  57.2 ( 3w) That's the freestall.
+21   57.5-  60.2 ( 9w) But in July, the barn turns into an oven.
+22   60.5-  63.7 (11w) Even at seventy degrees and humid, her milk starts to drop.
+23   64.0-  68.4 (15w) So you turn the barn east to west, so the sun stays on the roof.
+24   68.7-  73.1 (15w) Then fans go over the stalls and the feed lane, and sprinklers soak her back.
+25   73.4-  75.2 ( 6w) That's the fan and soaker line.
+26   75.5-  79.0 (12w) But cows are picky. She eats the grain and leaves the hay.
+27   79.3-  82.6 (11w) So everything goes into a wagon with spinning augers and knives.
+28   82.9-  87.0 (14w) Hay, corn, grain and minerals, chopped and mixed, so every bite is the same.
+29   87.3-  88.4 ( 4w) That's the TMR mixer.
+30   88.7-  91.7 (10w) But corn grows in summer, and cows eat all year.
+31   92.0-  95.8 (13w) So you chop it green, pile it high, and drive tractors over it.
+32   96.1-  99.3 (11w) Plastic on top, tires touching tires, so no air gets in.
+33   99.6- 103.8 (14w) In about a month, it turns sour like sauerkraut, and it keeps all year.
+34  104.1- 105.2 ( 4w) That's the bunker silo.
+35  105.5- 108.8 (11w) But milking two hundred cows by hand would take all day.
+36  109.1- 113.8 (16w) So she walks into a parlor, and four cups pull and rest, sixty times a minute.
+37  114.1- 115.3 ( 4w) That's the milking parlor.
+38  115.6- 119.1 (12w) But milk leaves her at about a hundred degrees, perfect for bacteria.
+39  119.4- 122.6 (11w) By law, it must be under forty-five degrees within two hours.
+40  122.9- 127.3 (15w) So it runs through a cooler and into a steel tank that never stops stirring.
+41  127.6- 128.8 ( 4w) That's the bulk tank.
+42  129.1- 132.9 (13w) But she can get pregnant for only about twelve hours every three weeks.
+43  133.2- 135.6 ( 8w) Miss it, and you wait three more weeks.
+44  135.9- 140.6 (16w) So she wears a collar. In heat, she walks much more, and it pings your phone.
+45  140.9- 142.1 ( 4w) That's the activity collar.
+46  142.4- 143.8 ( 5w) Now the farm has everything.
+47  145.6- 147.1 ( 5w) Until you count the manure.
+48  147.4- 150.1 ( 9w) Two hundred cows make about fifteen tons a day.
+49  150.4- 152.1 ( 6w) Most people think manure is waste.
+50  152.4- 153.0 ( 2w) It isn't.
+51  153.3- 156.5 (11w) A scraper pushes it down the alley into a sealed tank.
+52  156.8- 159.8 (10w) With no air, bacteria eat it and breathe out gas.
+53  160.1- 163.3 (11w) The gas runs an engine that makes electricity for the farm.
+54  163.6- 166.9 (11w) And what's left goes on the cornfield, which feeds the cows.
+55  167.2- 168.0 ( 3w) That's the digester.
+56  168.3- 171.6 (11w) And that collar also counts how long she chews her cud.
+57  171.9- 175.1 (11w) About eight hours a day. If it drops, call the vet.
+58  175.4- 177.8 ( 8w) And that's how two cows in a pasture
+words 533 est end 178.1 s
