@@ -12,8 +12,9 @@ semi = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5
 lines = [l.strip() for l in open('script.txt', encoding='utf-8') if l.strip()]
 k = Kokoro(TTS + 'kokoro-v1.0.onnx', TTS + 'voices-v1.0.bin')
 style = 0.7 * k.get_voice_style('am_liam') + 0.3 * k.get_voice_style('am_puck') if voice == 'liam_puck' else voice
-STRONG = ("That's the", "That can dislocate", "Until you count", "Most farms pay", "Now the farm has")
-GAP = {'Rewind!': 1.0, 'Now the farm has everything.': 1.2, 'This one gets paid by it!': 0.5}
+STRONG = ("That's the", "That can rip", "Until you look", "Most people call", "Now this farm has", "Bonus trick:")
+GAP = {'Rewind!': 0.95, 'Now this farm has everything...': 1.15, 'This farm gets paid by it!': 0.55,
+       "Let's rewind to one cow and a bucket.": 0.45}
 def pitch(a, sr, st):
     """shift pitch by st semitones, keep the length (ffmpeg asetrate + atempo)"""
     if abs(st) < 1e-3: return a

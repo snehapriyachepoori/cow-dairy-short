@@ -9,7 +9,7 @@ Use in anim.py:  E_LINES = json.load(open('energy.json'));  mood_at(t) -> 'excit
 and cam_speed_scale(t) to stretch or squeeze how fast the camera moves between its keys."""
 import json, re
 
-STRONG = ("That's the", "That can dislocate", "Until you count", "Most farms pay", "Now the farm has")
+STRONG = ("That's the", "That can rip", "Until you look", "Most people call", "Now this farm has", "Bonus trick:")
 PACE = {'excited': {'cam': 1.6, 'arrive': 0.20, 'stagger': 0.05, 'shake': 0.04},
         'problem': {'cam': 1.2, 'arrive': 0.25, 'stagger': 0.08, 'shake': 0.0},
         'strong':  {'cam': 0.35, 'arrive': 0.30, 'stagger': 0.12, 'shake': 0.0},
