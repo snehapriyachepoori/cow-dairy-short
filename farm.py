@@ -4,6 +4,7 @@ warm-dark outlines on everything, a soft muted pastel world, warmer saturated he
 CAST: Quaternius CC0 rigged cow (recoloured: Holstein patches / Jersey / Brown Swiss, horns removed) and farmer.
 Nothing here touches bpy at import time (sim_test.py imports scene.py without Blender)."""
 import math, random
+from mathutils import Vector
 try:
     import bpy, bmesh
     import toon as T, nature as N
@@ -184,8 +185,71 @@ def cow(name, breed='holstein', loc=(0, 0, 0), face_deg=0.0, size=1.0, tag=None)
             if not s.material: continue
             k = s.material.name.lower().split('.')[0]
             s.material = mats.get(k, mats['main'])
+    cow_face(root, size)
     root['breed'] = breed
     return root
+
+
+def _on_bone(o, arm, bone):
+    """parent o to a bone, keeping its world placement"""
+    bpy.context.view_layer.update(); mw = o.matrix_world.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = bone
+    bpy.context.view_layer.update(); o.matrix_world = mw
+
+
+def cow_face(root, size=1.0):
+    """Readable cartoon face on the imported cow (shot_plan B1b: big readable eyes, expressive face):
+    white eyeballs with a dark outline, black pupils + highlights (T.O[name+'_pupilL'/'R'] for glances,
+    T.O[name+'_eyeL'/'R'] for blinks), two dark nostrils and a mouth line, all on the Head bone."""
+    name = root.name; arm = bpy.data.objects[root['arm']]; body = bpy.data.objects[root['mesh']]
+    bpy.context.view_layer.update()
+    R3 = root.matrix_world.to_3x3().normalized()
+    side = R3 @ Vector((1, 0, 0)); fwd = R3 @ Vector((0, -1, 0)); up = Vector((0, 0, 1))
+    def pts(key):
+        ids = [i for i, sl in enumerate(body.material_slots) if sl.material and key in sl.material.name]
+        vs = {v for p in body.data.polygons if p.material_index in ids for v in p.vertices}
+        return [body.matrix_world @ body.data.vertices[v].co for v in vs]
+    eye = pts('eye_black'); mz = pts('muzzle')
+    if not eye or not mz: return
+    c0 = sum(eye, Vector()) / len(eye); k = size
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); W = body.matrix_world; Wi = W.inverted()
+    def hit(origin, d):
+        """point where a ray from origin along d meets the smoothed body (world space)"""
+        ok, loc, _, _ = ev.ray_cast(Wi @ origin, (Wi.to_3x3() @ d).normalized(), depsgraph=dg)
+        return W @ loc if ok else None
+    white = toon('cow_eyeball', (0.98, 0.98, 0.96)); black = toon('cow_pupil', (0.05, 0.04, 0.05))
+    shine = T.MAT.get('cow_shine') or N.glow('cow_shine', (1, 1, 1), 1.0); dark = toon('cow_nostril', (0.30, 0.12, 0.13))
+    rz = root.rotation_euler.z
+    for sd, tag in ((1, 'R'), (-1, 'L')):
+        grp = [p for p in eye if (p - c0).dot(side) * sd > 0]
+        if not grp: continue
+        c = sum(grp, Vector()) / len(grp)
+        h = hit(c + side * sd * 0.4 * k, -side * sd) or c
+        ball = T.sphere(f'{name}_eye{tag}', 0.040 * k, h - side * sd * 0.016 * k, white)
+        pup = T.sphere(f'{name}_pupil{tag}', 0.022 * k, h + side * sd * 0.012 * k + fwd * 0.014 * k, black)
+        hi = T.sphere(f'{name}_shine{tag}', 0.0075 * k, h + side * sd * 0.030 * k + fwd * 0.020 * k + up * 0.010 * k, shine)
+        T.ink(ball, 0.003 * k)
+        for o in (ball, pup, hi): _on_bone(o, arm, 'Head')
+    head = [p for p in mz if p.z > c0.z - 0.5 * k]                      # the muzzle (not the udder)
+    tip = max(head, key=lambda p: p.dot(fwd)); low = min(p.z for p in head)
+    def front(lat, z):
+        o = tip + fwd * 0.4 * k + side * lat; o.z = z
+        return hit(o, -fwd)
+    for sd, tag in ((1, 'R'), (-1, 'L')):
+        q = front(sd * 0.036 * k, tip.z - 0.022 * k)
+        if q is None: continue
+        n = T.sphere(f'{name}_nostril{tag}', 0.020 * k, q - fwd * 0.003 * k, dark, scale=(0.75, 0.4, 0.55))
+        n.rotation_euler = (0, 0, rz); _on_bone(n, arm, 'Head')
+    zm = low + 0.30 * (tip.z - low)                                      # mouth: a gentle smile on the lower muzzle
+    P = [front(l * k, zm + (l / 0.045) ** 2 * 0.010 * k) for l in (-0.045, -0.022, 0.0, 0.022, 0.045)]
+    P = [q + fwd * 0.003 * k for q in P if q is not None and (q - tip).dot(fwd) > -0.06 * k]   # only the muzzle front
+    if len(P) >= 3:
+        cu = bpy.data.curves.new(f'{name}_mouth', 'CURVE'); cu.dimensions = '3D'
+        cu.bevel_depth = 0.0045 * k; cu.bevel_resolution = 2; cu.use_fill_caps = True
+        sp = cu.splines.new('NURBS'); sp.points.add(len(P) - 1); sp.use_endpoint_u = True; sp.order_u = 3
+        for i, q in enumerate(P): sp.points[i].co = (*q, 1)
+        cu.materials.append(dark)
+        mo = bpy.data.objects.new(f'{name}_mouth', cu); bpy.context.scene.collection.objects.link(mo); T.O[mo.name] = mo
+        _on_bone(mo, arm, 'Head')
 
 
 def farmer(name='farmer', loc=(0, 0, 0), face_deg=0.0):

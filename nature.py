@@ -177,7 +177,7 @@ def load_animal(path, name, height=1.0, loc=(0, 0, 0), face_deg=0.0, recolor=Non
     root['z_foot_offset'] = root.location.z - loc[2]
     for o in meshes:
         O[o.name] = o
-        o.modifiers.new('weld', 'WELD').merge_threshold = 0.0005          # closes UV seams before smoothing
+        o.modifiers.new('weld', 'WELD').merge_threshold = 0.0005 / max(1e-9, o.matrix_world.to_scale().x)  # 0.5 mm in metres: closes UV seams, keeps eyes
         if subsurf:
             md = o.modifiers.new('smooth', 'SUBSURF'); md.levels = subsurf; md.render_levels = subsurf
             for p in o.data.polygons: p.use_smooth = True
