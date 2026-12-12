@@ -743,6 +743,8 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         vt.location = (-16.0 + 9.5 * u, 7.0, 0.0)
         vt.rotation_euler = (0, 0, 0)
 
+    if 'oak' in O:                         # the oak stands between the night camera and the farmhouse window
+        _vis(O['oak'], not (124.0 <= t < 127.6))
     # keep the subject clear: Rosie off the milking spot, herd cows next to Daisy out of the bonus close-up
     if hand_milk:
         _vis(O['rosie'], False)
