@@ -230,6 +230,193 @@ def _profit_and_tricks(t):
     return 1.0, 1, 10, "DIGESTER" if 155.8 <= t <= 157.5 else None
 
 
+
+# ---------------------------------------------------------------- 2D inserts from the screenplay (REAL voice time)
+def _env(tr, t0, t1, fade=0.25):
+    """(pop scale, alpha 0..1) for an insert shown t0..t1"""
+    if not (t0 <= tr <= t1): return 0.0, 0.0
+    return _spring((tr - t0) / 0.35), max(0.0, min(1.0, (t1 - tr) / fade))
+
+
+def _a(col, al):
+    return (col[0], col[1], col[2], int(col[3] * al) if len(col) > 3 else int(255 * al))
+
+
+def _disc(d, cx, cy, r, fill, outline=(26, 22, 24, 255), w=4):
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=w)
+
+
+def _insert_bg(d, s, cx, cy, r, al):
+    _disc(d, cx, cy, r, _a((250, 247, 238, 240), al), _a((26, 22, 24, 255), al), int(4 * s))
+
+
+def _inserts(im, s, tr):
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    ink = (26, 22, 24, 255)
+    RX, RY = 590 * s, 560 * s           # right-side inset slot (clear of the left cards and the captions)
+
+    def W_(w, l, dflt=-99.0):
+        return _safe_w(w, l) if _safe_w(w, l) >= 0 else dflt
+
+    # skid lines under the splits (hook + loop ending)
+    t_end0 = _LINES[0]['e']; t_loop = TL.LOOP_T
+    if tr < t_end0 or tr >= t_loop:
+        k = 0.6 + 0.4 * math.sin(tr * 22.0)
+        for i in range(5):
+            y = (840 + i * 16) * s; x0 = (150 + 12 * i) * s
+            d.line((x0, y, x0 + (90 + 30 * k) * s, y + 6 * s), fill=(255, 255, 255, 235), width=int(5 * s))
+            x1 = (570 - 12 * i) * s
+            d.line((x1, y, x1 - (90 + 30 * k) * s, y + 6 * s), fill=(255, 255, 255, 235), width=int(5 * s))
+
+    # boot tread vs grooves split circle ("like the tread on your boots")
+    t0 = W_('tread', 'tread on your boots')
+    u, al = _env(tr, t0, t0 + 2.6)
+    if u > 0:
+        r = 82 * s * u; _insert_bg(d, s, RX, RY, r, al)
+        for i in range(6):                                  # boot chevrons (left half)
+            y = RY - r * 0.7 + i * r * 0.28
+            d.line((RX - r * 0.8, y, RX - r * 0.45, y + r * 0.12, RX - r * 0.1, y), fill=_a((60, 52, 46, 255), al), width=int(6 * s * u))
+        for i in range(5):                                  # floor grooves (right half)
+            x = RX + r * 0.15 + i * r * 0.16
+            d.line((x, RY - r * 0.75, x, RY + r * 0.75), fill=_a((90, 96, 104, 255), al), width=int(7 * s * u))
+        d.line((RX, RY - r, RX, RY + r), fill=_a(ink, al), width=int(4 * s))
+        _rich(d, (RX, RY + r + 20 * s), 'BOOT = FLOOR', _font(18 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # 24-hour clock ring, half fills blue ("twelve hours a day off her feet")
+    t0 = W_('twelve', 'twelve hours a day')
+    u, al = _env(tr, t0 - 0.2, t0 + 2.8)
+    if u > 0:
+        r = 74 * s * u; _insert_bg(d, s, RX, RY, r, al)
+        fillk = min(1.0, max(0.0, (tr - t0) / 1.2))
+        d.pieslice((RX - r * 0.86, RY - r * 0.86, RX + r * 0.86, RY + r * 0.86), -90, -90 + 180 * fillk, fill=_a((40, 150, 230, 255), al))
+        for h in range(24):
+            a = math.radians(h * 15 - 90); rr = r * (0.9 if h % 6 else 0.8)
+            d.line((RX + rr * math.cos(a), RY + rr * math.sin(a), RX + r * math.cos(a), RY + r * math.sin(a)), fill=_a(ink, al), width=int(3 * s))
+        _rich(d, (RX, RY + r + 20 * s), '24 H', _font(18 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # sweat drops ("she pants and her milk already drops")
+    t0 = W_('pants', 'she pants'); t1 = W_('drops', 'milk already drops', t0 + 2.0) + 1.0
+    if t0 <= tr <= t1:
+        for i in range(7):
+            ph = ((tr - t0) * 1.4 + i / 7.0) % 1.0
+            x = (300 + 23 * i + 10 * math.sin(i * 3.0)) * s; y = (470 + 110 * ph + 12 * (i % 3)) * s
+            rr = 9 * s * (1.0 - 0.3 * ph)
+            d.polygon([(x, y - rr * 2.0), (x - rr, y), (x + rr, y)], fill=(90, 190, 255, 235))
+            d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(90, 190, 255, 235), outline=ink, width=int(2 * s))
+
+    # compass rose E <-> W + dotted sun arc ("spin the whole barn east to west - now the sun rides the roof")
+    t0 = W_('spin', 'spin the whole barn'); t1 = _LINES[24]['e'] + 0.6 if len(_LINES) > 24 else t0 + 4
+    u, al = _env(tr, t0, t1)
+    if u > 0:
+        cx, cy, r = 590 * s, 700 * s, 62 * s * u
+        _insert_bg(d, s, cx, cy, r, al)
+        rot = math.radians(90 * min(1.0, max(0.0, (tr - t0) / 2.0)))
+        for k, lab in enumerate('NESW'):
+            a = rot + math.radians(-90 + 90 * k)
+            px, py = cx + r * 0.62 * math.cos(a), cy + r * 0.62 * math.sin(a)
+            _rich(d, (px, py), lab, _font(20 * s), fill=_a((215, 45, 45, 255) if lab in 'EW' else ink, al))
+        t_sun = W_('sun', 'now the sun rides', t0 + 1.5)
+        if tr >= t_sun:
+            v = min(1.0, (tr - t_sun) / 1.6)
+            for i in range(19):
+                a = math.pi * i / 18.0
+                x = (90 + 540 * i / 18.0) * s; y = (250 - 110 * math.sin(a)) * s
+                if i % 2 == 0: d.ellipse((x - 4 * s, y - 4 * s, x + 4 * s, y + 4 * s), fill=_a((255, 210, 60, 255), al))
+            a = math.pi * v; x = (90 + 540 * v) * s; y = (250 - 110 * math.sin(a)) * s
+            _disc(d, x, y, 20 * s, _a((255, 205, 40, 255), al), _a(ink, al), int(3 * s))
+            _rich(d, (90 * s, 280 * s), 'E', _font(22 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+            _rich(d, (630 * s, 280 * s), 'W', _font(22 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # 12-month ring: only summer grows corn ("corn only grows in summer, and two hundred cows eat all winter")
+    t0 = W_('summer', 'only grows in summer'); t1 = _LINES[31]['e'] + 0.4 if len(_LINES) > 31 else t0 + 3
+    u, al = _env(tr, t0 - 0.3, t1)
+    if u > 0:
+        r = 76 * s * u; _insert_bg(d, s, RX, RY, r, al)
+        for m in range(12):
+            a0 = -90 + m * 30
+            col = (240, 190, 40, 255) if m in (5, 6, 7) else (120, 180, 235, 255)
+            d.pieslice((RX - r * 0.88, RY - r * 0.88, RX + r * 0.88, RY + r * 0.88), a0 + 1, a0 + 29, fill=_a(col, al), outline=_a(ink, al), width=int(2 * s))
+        a = math.radians(-90 + ((tr - t0) * 140.0) % 360)
+        d.line((RX, RY, RX + r * 0.7 * math.cos(a), RY + r * 0.7 * math.sin(a)), fill=_a(ink, al), width=int(5 * s))
+        _rich(d, (RX, RY + r + 20 * s), '12 MONTHS', _font(18 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # air arrows bounce off the sealed pile ("so zero air gets in")
+    t0 = W_('zero', 'zero air gets in')
+    u, al = _env(tr, t0 - 0.1, t0 + 2.0)
+    if u > 0:
+        for i in range(3):
+            ph = ((tr - t0) * 1.2 + i * 0.33) % 1.0
+            y = (520 + 70 * i) * s
+            x = (60 + 200 * (ph * 2 if ph < 0.5 else 2 - ph * 2)) * s
+            dirn = 1 if ph < 0.5 else -1
+            d.line((x - 50 * s * dirn, y, x, y), fill=_a((70, 170, 255, 255), al), width=int(8 * s))
+            d.polygon([(x + 18 * s * dirn, y), (x - 4 * s * dirn, y - 14 * s), (x - 4 * s * dirn, y + 14 * s)], fill=_a((70, 170, 255, 255), al))
+        _rich(d, (170 * s, 470 * s), 'NO AIR IN', _font(22 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # sauerkraut jar inset ("it ferments sour like sauerkraut")
+    t0 = W_('sauerkraut', 'sour like sauerkraut')
+    u, al = _env(tr, t0 - 0.1, t0 + 2.4)
+    if u > 0:
+        r = 80 * s * u; _insert_bg(d, s, RX, RY, r, al)
+        jw, jh = r * 0.9, r * 1.2
+        d.rounded_rectangle((RX - jw / 2, RY - jh / 2 + r * 0.1, RX + jw / 2, RY + jh / 2), radius=int(10 * s), fill=_a((215, 235, 240, 255), al), outline=_a(ink, al), width=int(3 * s))
+        d.rectangle((RX - jw / 2 - 4 * s, RY - jh / 2 - r * 0.05, RX + jw / 2 + 4 * s, RY - jh / 2 + r * 0.12), fill=_a((200, 60, 50, 255), al), outline=_a(ink, al), width=int(3 * s))
+        for i in range(9):
+            x = RX - jw / 2 + 8 * s + (i % 3) * jw / 3.2; y = RY - jh / 4 + (i // 3) * jh / 4.0
+            d.arc((x, y, x + jw / 3, y + 14 * s), 200, 340, fill=_a((170, 190, 60, 255), al), width=int(4 * s))
+        _rich(d, (RX, RY + r + 20 * s), 'SAUERKRAUT', _font(18 * s), fill=_a((255, 255, 255, 255), al), stroke=ink, sw=int(3 * s))
+
+    # sun-racing clock ("You'd still be on cow twelve at sunset!")
+    t0 = W_('still', 'still be on cow'); t1 = W_('sunset', 'still be on cow', t0 + 2) + 0.9
+    u, al = _env(tr, t0 - 0.4, t1)
+    if u > 0:
+        r = 66 * s * u; _insert_bg(d, s, RX, RY, r, al)
+        for h in range(12):
+            a = math.radians(h * 30 - 90)
+            d.line((RX + r * 0.8 * math.cos(a), RY + r * 0.8 * math.sin(a), RX + r * 0.95 * math.cos(a), RY + r * 0.95 * math.sin(a)), fill=_a(ink, al), width=int(3 * s))
+        a = math.radians(-90 + (tr - t0) * 720.0); b = math.radians(-90 + (tr - t0) * 60.0)
+        d.line((RX, RY, RX + r * 0.75 * math.cos(a), RY + r * 0.75 * math.sin(a)), fill=_a(ink, al), width=int(4 * s))
+        d.line((RX, RY, RX + r * 0.5 * math.cos(b), RY + r * 0.5 * math.sin(b)), fill=_a((215, 45, 45, 255), al), width=int(6 * s))
+
+    # the phone buzzes at 2 a.m. ("and your phone buzzes at two a.m.!")
+    t0 = W_('phone', 'your phone buzzes'); t1 = W_('collar', "That's the activity collar", t0 + 2.5) + 0.4
+    u, al = _env(tr, t0 - 0.1, t1)
+    if u > 0:
+        jx = 6 * s * math.sin(tr * 70.0) if tr < t0 + 1.4 else 0.0
+        pw, ph = 150 * s * u, 270 * s * u; cx, cy = 590 * s + jx, 640 * s
+        d.rounded_rectangle((cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2), radius=int(22 * s * u), fill=_a((30, 30, 36, 255), al), outline=_a(ink, al), width=int(4 * s))
+        d.rounded_rectangle((cx - pw / 2 + 10 * s, cy - ph / 2 + 26 * s, cx + pw / 2 - 10 * s, cy + ph / 2 - 26 * s), radius=int(12 * s * u), fill=_a((24, 40, 70, 255), al))
+        if u > 0.6:
+            _rich(d, (cx, cy - 70 * s), '2:00', _font(36 * s), fill=_a((255, 255, 255, 255), al))
+            d.rounded_rectangle((cx - pw / 2 + 16 * s, cy - 30 * s, cx + pw / 2 - 16 * s, cy + 40 * s), radius=int(10 * s), fill=_a((230, 70, 66, 255), al))
+            _rich(d, (cx, cy - 10 * s), 'HEAT ALERT', _font(15 * s), fill=_a((255, 255, 255, 255), al))
+            _rich(d, (cx, cy + 18 * s), 'DAISY #101', _font(15 * s), fill=_a((255, 235, 150, 255), al))
+        if tr < t0 + 1.4:
+            for k in range(2):
+                rr = (95 + 18 * k) * s
+                d.arc((cx - rr, cy - rr, cx + rr, cy + rr), 150, 210, fill=(255, 255, 255, 220), width=int(4 * s))
+                d.arc((cx - rr, cy - rr, cx + rr, cy + rr), -30, 30, fill=(255, 255, 255, 220), width=int(4 * s))
+
+    # the loop arrow: corn -> cows -> manure -> digester -> power & corn ("which feeds the cows")
+    t0 = W_('leftover', 'leftover liquid'); t1 = _LINES[55]['e'] + 0.5 if len(_LINES) > 55 else t0 + 5
+    u, al = _env(tr, t0, t1)
+    if u > 0:
+        cx, cy, r = 360 * s, 560 * s, 150 * s * u
+        prog = min(1.0, (tr - t0) / 2.2)
+        d.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 340 * prog, fill=_a((120, 230, 70, 255), al), width=int(12 * s))
+        a = math.radians(-90 + 340 * prog)
+        hx, hy = cx + r * math.cos(a), cy + r * math.sin(a); tx, ty = -math.sin(a), math.cos(a)
+        d.polygon([(hx + tx * 26 * s, hy + ty * 26 * s), (hx - ty * 18 * s, hy + tx * 18 * s), (hx + ty * 18 * s, hy - tx * 18 * s)], fill=_a((120, 230, 70, 255), al))
+        for k, lab in enumerate(('CORN', 'COWS', 'MANURE', 'DIGESTER')):
+            if prog < k / 4.0: continue
+            a = math.radians(-90 + 90 * k)
+            px, py = cx + r * math.cos(a), cy + r * math.sin(a)
+            f = _font(18 * s); w = f.getlength(lab) + 24 * s
+            d.rounded_rectangle((px - w / 2, py - 18 * s, px + w / 2, py + 18 * s), radius=int(12 * s), fill=_a((34, 155, 82, 245), al), outline=_a(ink, al), width=int(3 * s))
+            _rich(d, (px, py), lab, f, fill=_a((255, 255, 255, 255), al))
+    return Image.alpha_composite(im, ov)
+
+
 def composite_frame(in_path, out_path, t, caption_text=None):
     """Apply modern 2D/2.5D motion graphics, glass HUD, charts, and captions onto a rendered PNG."""
     tr = t                    # real voice time (word-timed cards)
@@ -338,6 +525,10 @@ def composite_frame(in_path, out_path, t, caption_text=None):
 
     # 3b. Word-timed story cards from the screenplay
     im = _story_cards(im, s, tr)
+    try:
+        im = _inserts(im, s, tr)
+    except Exception as e:
+        print('inserts failed', tr, e)
 
     # 4. Yellow "THAT'S THE ___" Part Label Pill (Upper-Middle Safe Zone)
     if label:

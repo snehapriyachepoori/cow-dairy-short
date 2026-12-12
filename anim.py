@@ -219,7 +219,7 @@ CAM_KEYS = [
     (120.0,  (12.8, 1.0, 2.0),      (12.5, 6.2, 1.25),    38),
     # 120.7-132.7s: 12-Hour Heat Window -> Activity Collar + 2 a.m. Farmhouse Phone (9/10)
     (123.0,  (1.8, -3.2, 1.40),     (0.0, -0.8, 1.10),    40),
-    (125.8,  (13.5, -15.5, 3.6),    (18.8, -6.2, 2.2),    34),     # outside the farmhouse walls
+    (125.8,  (14.3, -2.6, 3.2),     (18.8, -6.2, 2.0),    32),     # farmhouse from the north-west, clear of the red barn
     (130.5,  (2.2, -3.6, 1.45),     (0.0, -0.6, 1.12),    40),
     # 132.7-143.9s: Fake Ending Orbit -> 15-Ton Manure Mountain + Cracking WASTE Stamp
     (133.8,  (16.0, -22.0, 14.0),   (0.0, -2.0, 1.5),     30),

@@ -409,10 +409,10 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
     if hand_milk:
         base = Vector(daisy.location); base.z = 0.0
         udder = base - f * 0.42 + right * 0.18
-        O['milk_pail'].location = udder - right * 0.15
-        O['milk_stool'].location = udder - right * 0.95
+        O['milk_pail'].location = udder + right * 0.15
+        O['milk_stool'].location = udder + right * 0.95
         standing = 3.05 <= t < 12.7 and t >= t_200 - 0.2
-        fr.location = udder - right * 0.92
+        fr.location = udder + right * 0.92
         _face(fr, udder)
         if standing:                         # stands up and scratches his head at the 200 cows
             fr.location = udder + right * 1.3 - f * 0.4
@@ -444,7 +444,7 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
     # ---- 2. mud: sore hind hoof lifted, head turned back at it
     if 13.0 <= t < 16.0:
         k = _win(t, 13.2, 15.9, 0.35)
-        pose_hoof_lift(daisy, k, 'L'); pose_head_turn(daisy, k, -1.0)
+        pose_hoof_lift(daisy, 0.8 * k, 'L')
     # spirit level on "tilted two percent", water sheets off to the drain on "water drains off"
     t_tilt = W('tilted', 'tilted two percent', 17.3); t_drain = W('water', 'so water drains', 18.4)
     lv = A['spirit_level']; _vis(lv, t_tilt <= t < 21.0)
@@ -724,7 +724,7 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         k = max(0.01, _pop(t, t_cud))
         k *= 1.0 - _sm((t - t_drop - 0.2) / 0.35)
         _vis(xr, k > 0.02)
-        _billboard(xr, body, cam_loc, 0.6, max(0.01, min(1.1, k)))
+        _billboard(xr, body, cam_loc, 1.1, max(0.01, min(1.1, k)))
         A['xr_rumen'].rotation_euler = (0, 0.25 * math.sin(t * 2.5), 0)
         chewing = t < t_drop
         ph = (t * 0.55) % 1.0 if chewing else 0.0
@@ -742,11 +742,18 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         vt.location = (-16.0 + 9.5 * u, 7.0, 0.0)
         vt.rotation_euler = (0, 0, 0)
 
+    # keep the subject clear: Rosie off the milking spot, herd cows next to Daisy out of the bonus close-up
+    if hand_milk:
+        _vis(O['rosie'], False)
+    if 157.1 <= t < 167.4:
+        for c in O['herd']:
+            if (Vector(c.location) - Vector(daisy.location)).length < 4.0: _vis(c, False)
+
     # ---- camera: the hand-milking shots frame cow + farmer + pail, not only her face
     if (4.2 <= t < 8.5) or (97.3 <= t < 102.6):
         base = Vector(daisy.location); base.z = 0.0
         c = base - f * 0.2 + right * 0.5 + Vector((0, 0, 0.7))
-        cam_loc = c + right * 3.3 + f * 1.7 + Vector((0, 0, 0.75)); cam_tgt = c; lens = 32.0
+        cam_loc = c + right * 2.6 + f * 2.9 + Vector((0, 0, 0.6)); cam_tgt = c + right * 0.4; lens = 32.0
         if t >= 99.5:                          # pull back: the line of cows stretches to the horizon
             u = _sm((t - 99.5) / 1.6)
             cam_loc = cam_loc.lerp(base + right * 5.5 - f * 1.5 + Vector((0, 0, 2.4)), u)
