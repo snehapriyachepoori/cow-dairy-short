@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,16 +34,16 @@ jobs:
       - name: Camera audit (every 0.1 s of this part)
         run: |
           P=${{ matrix.part }}
-          A=$(python3 -c "import json;L=json.load(open('lines.json'));E=172.91;print(round($P*E/16,2))")
-          B=$(python3 -c "import json;E=172.91;print(round(($P+1)*E/16,2))")
+          A=$(python3 -c "import json;L=json.load(open('lines.json'));w=__import__('wave').open('voice.wav');E=w.getnframes()/w.getframerate();print(round($P*E/20,2))")
+          B=$(python3 -c "import json;w=__import__('wave').open('voice.wav');E=w.getnframes()/w.getframerate();print(round(($P+1)*E/20,2))")
           mkdir -p prev
           /opt/bvenv/bin/python cam_audit.py -- prev/audit_$(printf "%02d" $P).csv $A $B 0.1
       - name: Render + composite a frame every 0.5 s
         run: |
           P=${{ matrix.part }}
           TIMES=$(python3 -c "
-          E=172.91; P=$P
-          ts=[round(0.25+0.5*k,2) for k in range(int(E/0.5)) if P*E/16 <= 0.25+0.5*k < (P+1)*E/16]
+          w=__import__('wave').open('voice.wav');E=w.getnframes()/w.getframerate(); P=$P
+          ts=[round(0.25+0.5*k,2) for k in range(int(E/0.5)) if P*E/20 <= 0.25+0.5*k < (P+1)*E/20]
           print(','.join(map(str,ts)))")
           /opt/bvenv/bin/python render.py -- raw 0 0 1 ${{ github.event.inputs.scale || '0.25' }} "$TIMES"
           /opt/bvenv/bin/python -c "

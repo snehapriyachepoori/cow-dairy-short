@@ -28,6 +28,7 @@ import expressive_cow as EC
 import machines as MC
 import scene as S
 import timeline as TL
+import acting as ACT
 
 FPS = 60
 IDLE_SPEED = 0.45        # idle clips at full speed loop every ~1 s and read as constant nodding
@@ -492,6 +493,12 @@ def apply(shot, t):
                 c.location.z = _BASE[c.name][0][2] + 5.0 * (1.0 - u * u)
             else:
                 c.location.z = _BASE[c.name][0][2]
-    _clear_view(O, cam_loc, cam_tgt)
+    # the screenplay's acting + props (acting.py), then the final camera and face
+    cam_loc, cam_tgt, lens, ex = ACT.apply(t, O, daisy, cam_loc, cam_tgt, lens)
+    T.look(cam, cam_loc, cam_tgt, lens=lens)
+    if ex:
+        EC.set_expression(daisy, mood=ex[0], gaze=ex[1], badge=ex[2], cam_loc=cam_loc)
+    if not (97.3 <= t < 104.6):                # the waiting line / parlor walk-in cows are the subject there
+        _clear_view(O, cam_loc, cam_tgt)
 
     bpy.context.view_layer.update()

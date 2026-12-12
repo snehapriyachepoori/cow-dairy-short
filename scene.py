@@ -406,5 +406,7 @@ def build(res=(1440, 2560), fps=60):
     _build_southwest_digester()
     _build_microscope_sets()
     _build_cast()
+    import acting as ACT
+    ACT.build(O)
     bpy.context.view_layer.update()
     return sc

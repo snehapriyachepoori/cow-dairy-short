@@ -48,3 +48,14 @@ if __name__ == '__main__':
     for n, o in _pairs:
         print(f'{n:7.2f} -> {o:7.2f}')
     print('frames', int(round(END_T * FPS)))
+
+
+def word_t(word, line_has, default=None, design=True):
+    """Start of `word` in the first script line containing `line_has` (design time unless design=False).
+    Returns `default` if the line or word is not in the current alignment."""
+    try:
+        li = next(l['i'] for l in _L if line_has in l['line'])
+        s = next(x['s'] for x in _W if x.get('line') == li and x['w'].lower().strip('.,!?—"—').startswith(word))
+    except StopIteration:
+        return default
+    return old(s) if design else s
