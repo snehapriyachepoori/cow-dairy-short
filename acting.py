@@ -611,7 +611,7 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         for i, c in enumerate(herd[:11]):
             _vis(c, True)
             moved.add(c.name)
-            c.location = (PASTURE.x - 0.25 * (i + 1) + 0.2 * math.sin(i * 1.7), PASTURE.y + 2.5 * (i + 1), _BASE[c.name][0].z)
+            c.location = (PASTURE.x - 2.4 * (i + 1), PASTURE.y + 0.25 * (i + 1) + 0.25 * math.sin(i * 1.7), _BASE[c.name][0].z)
             _face(c, PASTURE)
             N.play(c, t + i * 0.37, [('Idle_HitReact_Left' if i % 3 == 0 else 'Idle', 0, 200, 0.5)])
     if t_walk - 0.2 <= t < 104.6:
@@ -724,7 +724,7 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         k = max(0.01, _pop(t, t_cud))
         k *= 1.0 - _sm((t - t_drop - 0.2) / 0.35)
         _vis(xr, k > 0.02)
-        _billboard(xr, body, cam_loc, 1.1, max(0.01, min(1.1, k)))
+        _billboard(xr, body + Vector((0, 0, 0.25)), cam_loc, 0.75, max(0.01, min(1.1, k)))
         A['xr_rumen'].rotation_euler = (0, 0.25 * math.sin(t * 2.5), 0)
         chewing = t < t_drop
         ph = (t * 0.55) % 1.0 if chewing else 0.0
@@ -756,8 +756,8 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
         cam_loc = c + right * 2.6 + f * 2.9 + Vector((0, 0, 0.6)); cam_tgt = c + right * 0.4; lens = 32.0
         if t >= 99.5:                          # pull back: the line of cows stretches to the horizon
             u = _sm((t - 99.5) / 1.6)
-            cam_loc = cam_loc.lerp(base + right * 5.5 - f * 1.5 + Vector((0, 0, 2.4)), u)
-            cam_tgt = cam_tgt.lerp(base + Vector((-1.0, 9.0, 0.6)), u); lens = 32.0 - 4.0 * u
+            cam_loc = cam_loc.lerp(base + Vector((2.2, -6.2, 3.0)), u)
+            cam_tgt = cam_tgt.lerp(base + Vector((-9.0, 0.8, 0.6)), u); lens = 32.0 - 4.0 * u
     if t_walk - 0.2 <= t < 104.4:
         cam_loc = Vector((15.5, -6.5, 3.4)); cam_tgt = Vector((10.0, 0.3, 0.9)); lens = 30.0
     if 82.3 <= t < 85.9:                        # winter: empty bunk, falling snow (wide)

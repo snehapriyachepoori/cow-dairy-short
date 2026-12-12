@@ -260,7 +260,8 @@ def _inserts(im, s, tr):
 
     # skid lines under the splits (hook + loop ending)
     t_end0 = _LINES[0]['e']; t_loop = TL.LOOP_T
-    if tr < t_end0 or tr >= t_loop:
+    dt = TL.old(tr)
+    if (1.9 <= dt < 3.05) or (167.5 <= dt < TL.DESIGN_END - 1.2):     # only while the camera is wide on the legs
         k = 0.6 + 0.4 * math.sin(tr * 22.0)
         for i in range(5):
             y = (840 + i * 16) * s; x0 = (150 + 12 * i) * s

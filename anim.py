@@ -219,7 +219,7 @@ CAM_KEYS = [
     (120.0,  (12.8, 1.0, 2.0),      (12.5, 6.2, 1.25),    38),
     # 120.7-132.7s: 12-Hour Heat Window -> Activity Collar + 2 a.m. Farmhouse Phone (9/10)
     (123.0,  (1.8, -3.2, 1.40),     (0.0, -0.8, 1.10),    40),
-    (125.8,  (14.3, -2.6, 3.2),     (18.8, -6.2, 2.0),    32),     # farmhouse from the north-west, clear of the red barn
+    (125.8,  (10.8, -4.2, 4.2),     (18.6, -5.6, 2.0),    32),     # farmhouse from the north-west, clear of the red barn
     (130.5,  (2.2, -3.6, 1.45),     (0.0, -0.6, 1.12),    40),
     # 132.7-143.9s: Fake Ending Orbit -> 15-Ton Manure Mountain + Cracking WASTE Stamp
     (133.8,  (16.0, -22.0, 14.0),   (0.0, -2.0, 1.5),     30),
@@ -238,7 +238,18 @@ CAM_KEYS = [
 
 
 def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body):
-    if t < 3.05 or (12.7 <= t <= 34.7) or t >= 167.5:
+    if t < 3.05 or t >= 167.5:
+        # HOOK: open on her panicked FACE (the expression sells the video), then pull back to reveal the splits.
+        # The loop ending pushes back in, so the last frame is frame 1 again.
+        c = (daisy_head + daisy_body) * 0.5
+        wide_loc, wide_tgt = c + Vector((2.7, -3.9, 0.05)), c + Vector((0.0, 0.0, -0.10))
+        face_loc, face_tgt = daisy_head + Vector((1.05, -1.55, 0.12)), daisy_head + Vector((0.0, 0.0, -0.06))
+        if t < 3.05:
+            u = _smooth((t - 1.2) / 1.0)
+        else:
+            u = 1.0 - _smooth((t - (TL.DESIGN_END - 1.6)) / 1.4)
+        return face_loc.lerp(wide_loc, u), face_tgt.lerp(wide_tgt, u), _lerp(40.0, 30.0, u)
+    if 12.7 <= t <= 34.7:
         # face + legs (the splits / the grooves): aim between head and body, low 3/4 front angle
         c = (daisy_head + daisy_body) * 0.5
         return c + Vector((2.7, -3.9, 0.05)), c + Vector((0.0, 0.0, -0.10)), 30.0
