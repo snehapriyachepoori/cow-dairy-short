@@ -30,6 +30,7 @@ import scene as S
 import timeline as TL
 
 FPS = 60
+IDLE_SPEED = 0.45        # idle clips at full speed loop every ~1 s and read as constant nodding
 END_T = TL.END_T          # real voice length; design times below are mapped by timeline.old()
 SHOTS = [('A', 0.0, END_T)]
 
@@ -292,40 +293,40 @@ def apply(shot, t):
     if 3.1 <= t < 12.7:
         daisy.location = (9.8, -10.2, 0.0 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-45))
-        N.play(daisy, t, [('Idle_2', 0, 200)])
+        N.play(daisy, t, [('Idle_2', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'bliss', (4, 2), None
     elif t < 3.1 or (22.5 <= t <= 28.0) or t >= 167.5:
         daisy.location = (0.0, 0.0, 0.25 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
-        N.play(daisy, 0.35 + (t % 0.4) * 0.2, [('Idle_HitReact_Left', 0, 200)])
+        N.play(daisy, 0.42, [('Idle_HitReact_Left', 0, 200, 1.0, False)])     # one held panic pose (the old 0.4 s loop nodded)
         mood, gaze, badge = 'panic', (-8, -14), '!'
     elif 12.7 <= t < 16.2:
         daisy.location = (0.0, 0.0, 0.04 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
-        N.play(daisy, t, [('Idle_Headlow', 0, 200)])
+        N.play(daisy, t, [('Idle_Headlow', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'tired', (-6, -12), '!'
     elif 34.7 <= t < 48.2:
         daisy.location = (0.0, -3.6, 0.26 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-55))
         clip = 'Idle_HitReact_Right' if t >= 42.8 else 'Idle'
-        N.play(daisy, t, [(clip, 0, 200)])
+        N.play(daisy, t, [(clip, 0, 200, IDLE_SPEED)])
         mood = 'panic' if t >= 42.8 else 'skeptical'
         gaze = (10, -10)
         badge = '!' if t >= 42.8 else '?'
     elif 48.2 <= t < 55.4:
         daisy.location = (0.0, -3.6, 0.36 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
-        N.play(daisy, t, [('Idle_2', 0, 200)])
+        N.play(daisy, t, [('Idle_2', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'bliss', (6, 4), None
     elif 55.4 <= t < 66.0:
         daisy.location = (0.0, -3.2, 0.36 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
-        N.play(daisy, t, [('Idle_Headlow', 0, 200)])
+        N.play(daisy, t, [('Idle_Headlow', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'tired', (0, -8), None
     elif 70.0 <= t < 75.0:
         daisy.location = (0.0, -1.6, 0.25 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-55))
-        N.play(daisy, t, [('Eating', 0, 200)])
+        N.play(daisy, t, [('Eating', 0, 200, 0.6)])
         mood, gaze, badge = 'skeptical', (16, -10), '?'
     elif 120.7 <= t < 132.7:
         daisy.location = (math.sin(t * 2.2) * 1.8, -0.6, 0.25 + z_off)
@@ -336,12 +337,12 @@ def apply(shot, t):
         daisy.location = (0.0, -3.6, 0.36 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
         sick = t >= 161.6
-        N.play(daisy, t, [('Idle_Headlow' if sick else 'Idle_2', 0, 200)])
+        N.play(daisy, t, [('Idle_Headlow' if sick else 'Idle_2', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = ('tired' if sick else 'bliss'), (0, -6 if sick else 4), ('!' if sick else None)
     else:
         daisy.location = (0.0, -1.8, 0.25 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
-        N.play(daisy, t, [('Idle_2', 0, 200)])
+        N.play(daisy, t, [('Idle_2', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'bliss', (4, 2), None
 
     bpy.context.view_layer.update()
@@ -356,14 +357,14 @@ def apply(shot, t):
         O['therm'].location = daisy_head + Vector((-0.85, 0.55, -0.55))
     EC.set_expression(daisy, mood=mood, gaze=gaze, badge=badge, cam_loc=cam_loc)
 
-    N.play(O['rosie'], t, [('Eating', 0, 200)])
-    N.play(O['swiss'], t, [('Idle', 0, 200)])
-    N.play(O['farmer'], t, [('Idle', 0, 200)])
+    N.play(O['rosie'], t, [('Eating', 0, 200, 0.5)])
+    N.play(O['swiss'], t, [('Idle', 0, 200, IDLE_SPEED)])
+    N.play(O['farmer'], t, [('Idle', 0, 200, 0.6)])
     show_herd = (t >= 9.0 and t < 167.5)
     for i, c in enumerate(O['herd']):
         _set_vis(c, show_herd)
         if show_herd:
-            clip = ('Eating', 'Idle', 'Walk')[i % 3]
-            N.play(c, t + i * 0.7, [(clip, 0, 200)])
+            clip = ('Eating', 'Idle', 'Idle_2')[i % 3]          # no 'Walk': the herd stands still, walking in place looked broken
+            N.play(c, t + i * 0.7, [(clip, 0, 200, 0.35 + 0.05 * (i % 4))])
 
     bpy.context.view_layer.update()

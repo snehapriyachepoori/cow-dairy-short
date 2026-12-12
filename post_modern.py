@@ -166,13 +166,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         fill_w = max(int(14 * s), int((tx1 - tx0) * profit))
         d.rounded_rectangle((tx0, ty0, tx0 + fill_w, ty1), radius=int(8 * s), fill=bar_col)
 
-        # 2. Top-Right Glassmorphism TRICKS N/10 Pill
-        rx0, ry0, rx1, ry1 = W - int(228 * s), int(84 * s), W - int(28 * s), int(156 * s)
-        im = _rounded_glass(im, (rx0, ry0, rx1, ry1), radius=int(20 * s))
-        d = ImageDraw.Draw(im)
-        d.text((rx0 + int(22 * s), ry0 + int(12 * s)), "DAIRY TRICKS", font=_font(14 * s), fill=(210, 222, 235, 220))
-        _text_outline(d, ((rx0 + rx1) // 2, ry0 + int(48 * s)), f"{tricks} / 10", _font(24 * s),
-                      fill=(255, 214, 48, 255), sw=int(2 * s))
+        # (the DAIRY TRICKS N/10 pill was removed at the user's request)
 
     # 3. Beat-Specific Modern 2D Animated Charts & Graphic Cards
     # A. VHS REWIND Scanlines & ◀◀ REWIND Pill (synced to 173.6s Chatterbox timings!)
