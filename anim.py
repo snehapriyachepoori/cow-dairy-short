@@ -197,6 +197,7 @@ CAM_KEYS = [
     # 55.4-70.0s: July Oven (70F) -> 90-deg East-West Barn Spin -> Fans & Soakers (4/10)
     (57.0,   (2.2, -5.5, 1.45),     (0.4, -3.2, 1.15),    38),
     (61.0,   (1.8, -5.2, 1.40),     (0.3, -3.2, 1.12),    40),
+    (62.25,  (12.0, -18.0, 15.0),   (0.0, 0.0, 1.2),      30),     # cut straight to the crane (no fly-through the roof)
     (63.8,   (12.0, -18.0, 15.0),   (0.0, 0.0, 1.2),      30),
     (66.5,   (11.0, -16.0, 9.5),    (0.0, 0.0, 2.2),      32),
     (68.8,   (5.0, -8.6, 2.9),      (-1.0, -2.4, 2.2),    32),     # outside the barn columns
@@ -219,7 +220,7 @@ CAM_KEYS = [
     (120.0,  (12.8, 1.0, 2.0),      (12.5, 6.2, 1.25),    38),
     # 120.7-132.7s: 12-Hour Heat Window -> Activity Collar + 2 a.m. Farmhouse Phone (9/10)
     (123.0,  (1.8, -3.2, 1.40),     (0.0, -0.8, 1.10),    40),
-    (125.8,  (10.8, -4.2, 4.2),     (18.6, -5.6, 2.0),    32),     # farmhouse from the north-west, clear of the red barn
+    (125.8,  (17.2, -10.9, 2.7),    (17.9, -7.0, 2.6),    34),     # farmhouse from the north-west, clear of the red barn
     (130.5,  (2.2, -3.6, 1.45),     (0.0, -0.6, 1.12),    40),
     # 132.7-143.9s: Fake Ending Orbit -> 15-Ton Manure Mountain + Cracking WASTE Stamp
     (133.8,  (16.0, -22.0, 14.0),   (0.0, -2.0, 1.5),     30),
@@ -247,7 +248,7 @@ def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body):
         if t < 3.05:
             u = _smooth((t - 1.2) / 1.0)
         else:
-            u = 1.0 - _smooth((t - (TL.DESIGN_END - 1.6)) / 1.4)
+            u = 1.0 - _smooth((t - 169.3) / 2.6)        # splits wide, then push in to her face = frame 1
         return face_loc.lerp(wide_loc, u), face_tgt.lerp(wide_tgt, u), _lerp(40.0, 30.0, u)
     if 12.7 <= t <= 34.7:
         # face + legs (the splits / the grooves): aim between head and body, low 3/4 front angle
@@ -258,8 +259,8 @@ def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body):
     if 34.7 <= t <= 62.2:
         off = Vector((1.95, -2.85, 0.36)) if t >= 55.4 else Vector((1.80, -2.65, 0.30))
         return daisy_head + off, daisy_head + Vector((0.15, 0.0, -0.14)), 38.0
-    if 70.0 <= t <= 74.8:
-        return daisy_head + Vector((1.70, -2.45, 0.35)), daisy_head + Vector((0.05, 0.0, -0.15)), 38.0
+    if 70.0 <= t <= 74.8:          # above the headlock rail, looking down at her face and the hay
+        return daisy_head + Vector((1.55, -2.20, 0.95)), daisy_head + Vector((0.10, 0.10, -0.30)), 36.0
     if (120.7 <= t <= 124.0) or (127.5 <= t <= 132.5) or (157.2 <= t < 167.5):
         return daisy_head + Vector((1.80, -2.55, 0.30)), daisy_head + Vector((0.05, 0.0, -0.12)), 38.0
     return cam_loc, cam_tgt, lens

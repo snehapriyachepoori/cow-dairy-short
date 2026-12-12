@@ -658,7 +658,7 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
     # ---- 10. Zzz over the farmhouse ("Miss it while you sleep"); step trail while she paces; phone shown in 2D
     t_sleep = W('sleep', 'while you sleep', 125.3)
     on = t_sleep - 0.6 <= t < 127.6
-    win = Vector((18.6, -6.6, 2.6))
+    win = Vector((18.1, -7.4, 2.7))
     for i, z in enumerate(A['zzz']):
         z.hide_render = z.hide_viewport = not on
         if on:
@@ -720,11 +720,12 @@ def apply(t, O, daisy, cam_loc, cam_tgt, lens):
     t_drop = W('drops', 'number drops', 161.9)
     xr = A['xr_rum']
     if t_cud - 0.2 <= t < t_drop + 0.6:
-        body = Vector(daisy.location) + Vector((0, 0, 0.55)) - f * 0.15
+        arm_d = _arm(daisy); hd = _bone_world(arm_d, 'Head') or (Vector(daisy.location) + f * 1.0 + Vector((0, 0, 1.0)))
+        body = hd.lerp(Vector(daisy.location) + Vector((0, 0, 0.55)), 0.5)       # shoulder: stays in the face shot
         k = max(0.01, _pop(t, t_cud))
         k *= 1.0 - _sm((t - t_drop - 0.2) / 0.35)
         _vis(xr, k > 0.02)
-        _billboard(xr, body + Vector((0, 0, 0.25)), cam_loc, 0.75, max(0.01, min(1.1, k)))
+        _billboard(xr, body + Vector((0, 0, 0.15)), cam_loc, 0.7, 0.8 * max(0.01, min(1.1, k)))
         A['xr_rumen'].rotation_euler = (0, 0.25 * math.sin(t * 2.5), 0)
         chewing = t < t_drop
         ph = (t * 0.55) % 1.0 if chewing else 0.0
