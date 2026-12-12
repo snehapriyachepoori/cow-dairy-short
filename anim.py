@@ -100,6 +100,18 @@ def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
     bpy.context.view_layer.update()
 
 
+def _clear_view(O, cam_loc, cam_tgt):
+    """Hide any background cow that sits between the camera and what it looks at, or right at the lens."""
+    cl = Vector(cam_loc); tg = Vector(cam_tgt); d = tg - cl; L = max(0.5, d.length); d = d / L
+    for c in list(O['herd']) + [O['rosie'], O['swiss']]:
+        if c.hide_render:
+            continue
+        p = c.matrix_world.translation + Vector((0, 0, 0.75))
+        v = p - cl; along = v.dot(d); perp = (v - d * along).length
+        if v.length < 2.6 or (0.0 < along < L - 0.9 and perp < 1.35):
+            _set_vis(c, False)
+
+
 def _splits_amount(t):
     """Design-time amount of the ice splits: the hook, 'her back legs shoot apart', and the loop ending."""
     if t < 3.1 or t >= 167.5:
@@ -136,16 +148,16 @@ CAM_KEYS = [
     (61.0,   (1.8, -5.2, 1.40),     (0.3, -3.2, 1.12),    40),
     (63.8,   (12.0, -18.0, 15.0),   (0.0, 0.0, 1.2),      30),
     (66.5,   (11.0, -16.0, 9.5),    (0.0, 0.0, 2.2),      32),
-    (68.8,   (4.5, -5.2, 2.6),      (-1.0, -2.4, 2.2),    36),
+    (68.8,   (5.0, -8.6, 2.9),      (-1.0, -2.4, 2.2),    32),     # outside the barn columns
     # 70.0-81.4s: Picky Eater -> Real Cutaway TMR Twin Helical Augers & Knives (5/10)
     (73.0,   (1.8, -3.5, 1.35),     (0.0, -1.6, 1.05),    40),
     (76.2,   (-9.8, -3.4, 2.5),     (-11.5, 1.5, 1.45),   38),
     (80.5,   (-10.2, -2.8, 2.4),    (-11.5, 1.5, 1.55),   40),
     # 81.8-97.2s: Winter Corn -> Bunker Silo + Plastic + Tires (6/10)
     (84.0,   (-18.0, -6.0, 6.5),    (-22.5, 2.0, 1.5),    34),
-    (88.5,   (-7.2, 4.2, 4.8),      (-13.0, 9.5, 1.6),    34),
-    (92.0,   (-8.0, 5.0, 4.2),      (-13.0, 9.5, 2.0),    36),
-    (96.5,   (-7.0, 4.0, 4.8),      (-13.0, 9.5, 1.6),    36),
+    (88.5,   (-10.6, 2.2, 5.4),     (-13.0, 9.5, 1.6),    34),     # moved out of the barn trusses
+    (92.0,   (-10.8, 2.8, 4.8),     (-13.0, 9.5, 2.0),    36),
+    (96.5,   (-10.4, 2.0, 5.2),     (-13.0, 9.5, 1.6),    36),
     # 97.4-108.1s: Hand Milking -> Herringbone Parlor + 60/min Pulsator Teat-Cup Cutaway (7/10)
     (100.0,  (12.0, -13.0, 1.5),    (10.0, -10.2, 1.0),   38),
     (103.5,  (12.1, -0.7, 1.35),    (11.5, 1.1, 1.15),    42),
@@ -164,7 +176,7 @@ CAM_KEYS = [
     (142.5,  (-5.0, -12.5, 3.5),    (-9.5, -6.5, 1.9),    38),
     # 143.9-157.1s: Underground Digester + Methane Microscope -> REAL BIOGAS ENGINE PISTONS -> Glowing Power (10/10)
     # (146.5 - 149.8s = Microscope Dive 2 at x=520)
-    (150.2,  (-3.0, -17.0, 2.0),    (-4.2, -12.0, 1.25),  38),
+    (150.2,  (-1.2, -19.5, 3.4),    (-4.2, -12.0, 1.25),  36),     # out of the genset roof
     (153.2,  (-1.2, -21.0, 6.8),    (-7.5, -10.2, 2.2),   34),
     (156.8,  (-2.0, -22.0, 8.2),    (-7.0, -9.5, 2.0),    32),
     # 157.1-173.6s: Bonus Cud-Chew Tip -> Seamless Return to Frame 1 Ice-Split Loop!
@@ -176,8 +188,9 @@ CAM_KEYS = [
 
 def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head):
     if t < 3.05 or (22.5 <= t <= 28.0) or t >= 167.5:
-        return daisy_head + Vector((1.75, -2.55, 0.26)), daisy_head + Vector((0.05, 0.0, -0.14)), 38.0
-    if 4.5 <= t <= 8.5:
+        # wide enough to see the splits (face + legs), low 3/4 front angle
+        return daisy_head + Vector((2.55, -3.75, -0.12)), daisy_head + Vector((0.10, 0.0, -0.62)), 33.0
+    if 3.05 <= t <= 8.5:          # cut on the rewind straight to the pasture (the glide flew through Daisy)
         return daisy_head + Vector((2.2, -3.1, 0.45)), daisy_head + Vector((0.35, -0.15, -0.25)), 36.0
     if 34.7 <= t <= 62.2:
         off = Vector((1.95, -2.85, 0.36)) if t >= 55.4 else Vector((1.80, -2.65, 0.30))
@@ -305,6 +318,11 @@ def apply(shot, t):
         daisy.rotation_euler = (0, 0, math.radians(-50))
         N.play(daisy, t, [('Idle_Headlow', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'tired', (-6, -12), '!'
+    elif 28.0 < t < 34.7:
+        daisy.location = (0.0, 0.0, 0.25 + z_off)
+        daisy.rotation_euler = (0, 0, math.radians(-50))
+        N.play(daisy, t, [('Idle_2', 0, 200, IDLE_SPEED)])
+        mood, gaze, badge = 'bliss', (6, 2), None
     elif 34.7 <= t < 48.2:
         daisy.location = (0.0, -3.6, 0.26 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-55))
@@ -360,11 +378,13 @@ def apply(shot, t):
     N.play(O['rosie'], t, [('Eating', 0, 200, 0.5)])
     N.play(O['swiss'], t, [('Idle', 0, 200, IDLE_SPEED)])
     N.play(O['farmer'], t, [('Idle', 0, 200, 0.6)])
+    _set_vis(O['rosie'], True); _set_vis(O['swiss'], True)      # re-shown every frame; _clear_view may hide them
     show_herd = (t >= 9.0 and t < 167.5)
     for i, c in enumerate(O['herd']):
         _set_vis(c, show_herd)
         if show_herd:
             clip = ('Eating', 'Idle', 'Idle_2')[i % 3]          # no 'Walk': the herd stands still, walking in place looked broken
             N.play(c, t + i * 0.7, [(clip, 0, 200, 0.35 + 0.05 * (i % 4))])
+    _clear_view(O, cam_loc, cam_tgt)
 
     bpy.context.view_layer.update()
