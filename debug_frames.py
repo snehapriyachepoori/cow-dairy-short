@@ -3,7 +3,7 @@ import sys, os, json
 ROOT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ROOT)
 import bpy
 import scene as S, anim as AN, post_modern as PM
-TIMES = [0.3, 67.8, 76.8, 77.6, 134.8, 135.6, 170.3, 171.0, 176.6, 177.3, 177.8, 178.1]
+TIMES = [134.5, 135.2, 136.0]
 import traceback
 sc = S.build(); sc.render.resolution_percentage = 25; sc.eevee.taa_render_samples = 4
 W = json.load(open('words.json'))
