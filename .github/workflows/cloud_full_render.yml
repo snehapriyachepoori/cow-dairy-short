@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       total_frames:
-        description: 'Total frames at 60fps (default 10416 = 173.6s)'
+        description: 'Total frames at 60fps (default 10375 = 172.91s voice)'
         required: false
-        default: '10416'
+        default: '10375'
 
 jobs:
   render_chunk:
@@ -32,7 +32,7 @@ jobs:
 
       - name: Render & Composite Chunk ${{ matrix.chunk }} (Native 1440x2560 @ 60fps)
         run: |
-          TOTAL=${{ github.event.inputs.total_frames || '10416' }}
+          TOTAL=${{ github.event.inputs.total_frames || '10375' }}
           N=120
           C=${{ matrix.chunk }}
           START=$(( C * TOTAL / N ))

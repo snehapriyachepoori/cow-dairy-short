@@ -21,6 +21,7 @@ auto-scales cleanly from 720x1280 preview to native 1440x2560 @ 60 fps final):
 """
 import os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import timeline as TL
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT_PATH = os.path.join(ROOT, 'assets', 'Poppins-Bold.ttf')
@@ -50,6 +51,48 @@ def _rounded_glass(img, box, radius=22, fill=(18, 22, 30, 185), outline=(255, 25
 
 def _text_outline(draw, xy, text, font, fill=(255, 255, 255, 255), stroke=(26, 22, 24, 255), sw=4, anchor='mm'):
     draw.text(xy, text, font=font, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
+
+
+SYMS = '▲▼◀→✓'          # not in Poppins-Bold: drawn as shapes (they rendered as '□' boxes before)
+
+
+def _sym(d, ch, cx, cy, h, fill, stroke=None, sw=0):
+    """Draw one symbol centred at (cx, cy), about h px tall."""
+    r = h / 2.0
+    if ch == '▲': pts = [(cx - r, cy + r * 0.8), (cx + r, cy + r * 0.8), (cx, cy - r * 0.9)]
+    elif ch == '▼': pts = [(cx - r, cy - r * 0.8), (cx + r, cy - r * 0.8), (cx, cy + r * 0.9)]
+    elif ch == '◀': pts = [(cx + r * 0.8, cy - r), (cx + r * 0.8, cy + r), (cx - r * 0.9, cy)]
+    elif ch == '→':
+        a = r * 0.28
+        pts = [(cx - r * 1.1, cy - a), (cx + r * 0.15, cy - a), (cx + r * 0.15, cy - r * 0.75), (cx + r * 1.1, cy),
+               (cx + r * 0.15, cy + r * 0.75), (cx + r * 0.15, cy + a), (cx - r * 1.1, cy + a)]
+    elif ch == '✓':
+        line = [(cx - r * 0.85, cy), (cx - r * 0.2, cy + r * 0.7), (cx + r * 0.95, cy - r * 0.75)]
+        w = max(2, int(h * 0.22))
+        if stroke and sw: d.line(line, fill=stroke, width=w + 2 * sw, joint='curve')
+        d.line(line, fill=fill, width=w, joint='curve'); return
+    else: return
+    if stroke and sw: d.polygon(pts, fill=fill, outline=stroke, width=sw)
+    else: d.polygon(pts, fill=fill)
+
+
+def _rich(d, xy, text, font, fill=(255, 255, 255, 255), stroke=None, sw=0):
+    """Centre-anchored ('mm') text where SYMS characters are drawn as shapes."""
+    size = font.size
+    runs, cur = [], ''
+    for ch in text:
+        if ch in SYMS:
+            if cur: runs.append(cur); cur = ''
+            runs.append(ch)
+        else: cur += ch
+    if cur: runs.append(cur)
+    sym_w = {'◀': size * 0.62, '→': size * 1.15}
+    widths = [sym_w.get(r, size * 0.9) if r in SYMS else font.getlength(r) for r in runs]
+    x = xy[0] - sum(widths) / 2.0; cy = xy[1]
+    for r, w in zip(runs, widths):
+        if r in SYMS: _sym(d, r, x + w / 2.0, cy, size * (0.78 if stroke else 0.62), fill, stroke, max(1, sw // 2) if stroke else 0)
+        else: d.text((x, cy), r, font=font, fill=fill, anchor='lm', stroke_width=sw, stroke_fill=stroke)
+        x += w
 
 
 def _profit_and_tricks(t):
@@ -101,6 +144,7 @@ def _profit_and_tricks(t):
 
 def composite_frame(in_path, out_path, t, caption_text=None):
     """Apply modern 2D/2.5D motion graphics, glass HUD, charts, and captions onto a rendered PNG."""
+    t = TL.old(t)             # cards / HUD are keyed in design time; caption_text is already real-time
     im = Image.open(in_path).convert('RGBA')
     W, H = im.size
     s = W / 720.0
@@ -115,7 +159,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         d.text((bx0 + int(18 * s), by0 + int(12 * s)), "FARM PROFIT", font=_font(15 * s), fill=(210, 222, 235, 230))
         bar_col = (46, 204, 113, 255) if delta >= 0 else (235, 77, 75, 255)
         arrow = "▲" if delta >= 0 else "▼"
-        d.text((bx1 - int(32 * s), by0 + int(10 * s)), f"${arrow}", font=_font(17 * s), fill=bar_col)
+        _rich(d, (bx1 - int(28 * s), by0 + int(22 * s)), f"${arrow}", _font(17 * s), fill=bar_col)
         # Progress track + animated bar
         tx0, ty0, tx1, ty1 = bx0 + int(18 * s), by0 + int(40 * s), bx1 - int(18 * s), by0 + int(56 * s)
         d.rounded_rectangle((tx0, ty0, tx1, ty1), radius=int(8 * s), fill=(255, 255, 255, 45))
@@ -141,7 +185,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         im = _rounded_glass(im, (int(28 * s), int(172 * s), int(260 * s), int(230 * s)),
                             radius=int(16 * s), fill=(230, 57, 70, 225))
         d = ImageDraw.Draw(im)
-        _text_outline(d, (int(144 * s), int(201 * s)), "◀◀ REWIND", _font(26 * s), sw=int(3 * s))
+        _rich(d, (int(144 * s), int(201 * s)), "◀◀ REWIND", _font(26 * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
 
     # B. Animated 2D Bar Chart: MATTRESS 2x LAME vs SAND 1x (43.5 - 47.8s)
     if 43.5 <= t <= 47.8:
@@ -169,7 +213,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
                             radius=int(18 * s), fill=(230, 82, 24, 220))
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(164 * s), int(206 * s)), "70°F + HUMID", _font(24 * s), sw=int(3 * s))
-        d.text((int(164 * s), int(238 * s)), "MILK DROPS ▼", font=_font(16 * s), fill=(255, 235, 150, 255), anchor='mm')
+        _rich(d, (int(164 * s), int(238 * s)), "MILK DROPS ▼", _font(16 * s), fill=(255, 235, 150, 255))
 
     # D. Grade-A Legal Stamp & 38°F Bulk Tank Badge (109.5 - 120.5s)
     if 109.5 <= t <= 115.3:
@@ -182,7 +226,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(270 * s), int(252 * s)),
                             radius=int(18 * s), fill=(22, 145, 210, 225))
         d = ImageDraw.Draw(im)
-        _text_outline(d, (int(149 * s), int(216 * s)), "38°F SAFE ✓", _font(26 * s), sw=int(3 * s))
+        _rich(d, (int(149 * s), int(216 * s)), "38°F SAFE ✓", _font(26 * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
 
     # E. 21-Day Heat Calendar & Activity Spike Graph (121.0 - 132.5s)
     if 121.0 <= t <= 132.5:
@@ -197,8 +241,8 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         d.line(pts, fill=(46, 235, 130, 255), width=int(5 * s))
         d.ellipse((pts[-1][0] - int(7 * s), pts[-1][1] - int(7 * s), pts[-1][0] + int(7 * s), pts[-1][1] + int(7 * s)),
                   fill=(255, 214, 48, 255))
-        d.text(((cx0 + cx1) // 2, cy1 - int(16 * s)), "HEAT ALERT → 2:00 AM PING!", font=_font(14 * s),
-               fill=(255, 214, 48, 255), anchor='mm')
+        _rich(d, ((cx0 + cx1) // 2, cy1 - int(16 * s)), "HEAT ALERT → 2:00 AM PING!", _font(14 * s),
+              fill=(255, 214, 48, 255))
 
     # F. 15 Tons/Day & Circular Economy Digester Payoff (135.6 - 157.2s)
     if 135.6 <= t <= 157.2:
@@ -207,7 +251,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         txt = "MANURE → POWER + CORN!" if is_dig else "15 TONS / DAY"
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(380 * s), int(252 * s)), radius=int(18 * s), fill=bg)
         d = ImageDraw.Draw(im)
-        _text_outline(d, (int(204 * s), int(216 * s)), txt, _font(23 * s), sw=int(3 * s))
+        _rich(d, (int(204 * s), int(216 * s)), txt, _font(23 * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
 
     # 4. Yellow "THAT'S THE ___" Part Label Pill (Upper-Middle Safe Zone)
     if label:

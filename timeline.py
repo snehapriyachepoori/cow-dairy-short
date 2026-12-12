@@ -1,0 +1,43 @@
+"""timeline.py - maps REAL voice time -> the anim's design time, line by line.
+
+anim.py and post_modern.py were keyed to energy.json, the ESTIMATED line times (ends at 167.8 s).
+The real voice (voice.wav, timed by align_words.py -> lines.json) is slower and drifts up to 7 s late.
+Every frame is rendered at real time t; the world, camera, HUD and cards use design time old(t), so
+each script line's picture plays exactly while that line is spoken.
+"""
+import os, json
+import numpy as np
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+_E = json.load(open(os.path.join(ROOT, 'energy.json'), encoding='utf-8'))
+_L = json.load(open(os.path.join(ROOT, 'lines.json'), encoding='utf-8'))
+assert len(_E) == len(_L), 'energy.json and lines.json must have one entry per script line'
+
+FPS = 60
+VOICE_END = _L[-1]['e']
+END_T = 172.91                      # length of voice.wav; the last frames hold the loop pose (design 167.5+)
+DESIGN_END = 173.6
+
+_pairs = [(0.0, 0.0)]
+for e, l in zip(_E, _L):
+    for new, old in ((l['s'], e['s']), (l['e'], e['e'])):
+        if new > _pairs[-1][0] + 1e-3 and old > _pairs[-1][1] + 1e-3:
+            _pairs.append((new, old))
+_pairs.append((END_T, DESIGN_END))
+_NEW = np.array([p[0] for p in _pairs]); _OLD = np.array([p[1] for p in _pairs])
+
+
+def old(t):
+    """Real voice time -> design time used by anim.py / post_modern.py."""
+    return float(np.interp(t, _NEW, _OLD))
+
+
+def line(i):
+    """Real start/end of script line i (0-based)."""
+    return _L[i]['s'], _L[i]['e']
+
+
+if __name__ == '__main__':
+    for n, o in _pairs:
+        print(f'{n:7.2f} -> {o:7.2f}')
+    print('frames', int(round(END_T * FPS)))

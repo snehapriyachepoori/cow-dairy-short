@@ -1,0 +1,60 @@
+name: Sync Preview (low-res frame every 0.5 s + camera audit)
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: 'Render scale (0.25 = 360x640)'
+        required: false
+        default: '0.25'
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Mesa EGL, ffmpeg, and bpy 5.3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxkbcommon0 libsm6 libxi6 libxrender1 libxxf86vm1 libxfixes3
+          python3 -m venv /opt/bvenv
+          /opt/bvenv/bin/pip install --upgrade pip
+          /opt/bvenv/bin/pip install "bpy==5.3.*" numpy pillow
+      - name: Camera audit (every 0.1 s of this part)
+        run: |
+          P=${{ matrix.part }}
+          A=$(python3 -c "import json;L=json.load(open('lines.json'));E=172.91;print(round($P*E/16,2))")
+          B=$(python3 -c "import json;E=172.91;print(round(($P+1)*E/16,2))")
+          mkdir -p prev
+          /opt/bvenv/bin/python cam_audit.py -- prev/audit_$(printf "%02d" $P).csv $A $B 0.1
+      - name: Render + composite a frame every 0.5 s
+        run: |
+          P=${{ matrix.part }}
+          TIMES=$(python3 -c "
+          E=172.91; P=$P
+          ts=[round(0.25+0.5*k,2) for k in range(int(E/0.5)) if P*E/16 <= 0.25+0.5*k < (P+1)*E/16]
+          print(','.join(map(str,ts)))")
+          /opt/bvenv/bin/python render.py -- raw 0 0 1 ${{ github.event.inputs.scale || '0.25' }} "$TIMES"
+          /opt/bvenv/bin/python -c "
+          import glob, os, json
+          import post_modern as PM
+          words = json.load(open('words.json'))
+          def cap_at(t):
+              ws = [w['w'] for w in words if w['s'] - 0.05 <= t <= w['e'] + 0.12]
+              return ' '.join(ws[:2]).lower() if ws else None
+          for f in sorted(glob.glob('raw/*.png')):
+              fr = int(os.path.basename(f).split('_')[0]); t = fr / 60.0
+              PM.composite_frame(f, os.path.join('prev', f'{fr:05d}.jpg'), t, caption_text=cap_at(t))
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prev-${{ matrix.part }}
+          path: prev/

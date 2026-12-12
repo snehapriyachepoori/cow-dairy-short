@@ -20,16 +20,17 @@ Every beat is locked to exact Whisper/energy.json timestamps of voice.wav (Chatt
 """
 import math
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 import toon as T
 import nature as N
 import farm as F
 import expressive_cow as EC
 import machines as MC
 import scene as S
+import timeline as TL
 
 FPS = 60
-END_T = 173.6
+END_T = TL.END_T          # real voice length; design times below are mapped by timeline.old()
 SHOTS = [('A', 0.0, END_T)]
 
 
@@ -61,6 +62,50 @@ def _smooth(u):
 def _vlerp(va, vb, u):
     u = _smooth(u)
     return Vector(va).lerp(Vector(vb), u)
+
+
+def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
+    """Splay the rigged cow's legs sideways (back = the ice splits, front = the mattress skid), 0..1 each.
+    Rotates each hip bone about the body's long axis, outward, then drops the body so the hooves stay ON the floor."""
+    arm = bpy.data.objects.get(root.get('arm') or '')
+    if arm is None or (back <= 0 and front <= 0):
+        return
+    pbs = arm.pose.bones
+    need = ('Head', 'Tail1')
+    if any(n not in pbs for n in need):
+        return
+    bpy.context.view_layer.update()
+    feet = [n for n in ('BackLowerLeg.L', 'BackLowerLeg.R', 'FrontLowerLeg.L', 'FrontLowerLeg.R') if n in pbs]
+    W = arm.matrix_world
+    z0 = min((W @ pbs[n].tail).z for n in feet)
+    fwd = (pbs['Head'].head - pbs['Tail1'].head).normalized()
+    mid = (pbs['Head'].head + pbs['Tail1'].head) * 0.5
+    for side in ('L', 'R'):
+        for hip, foot, amt, deg in (('BackLeg.' + side, 'BackLowerLeg.' + side, back, 42.0),
+                                     ('FrontUpperLeg.' + side, 'FrontLowerLeg.' + side, front, 30.0)):
+            if amt <= 0 or hip not in pbs or foot not in pbs:
+                continue
+            pb = pbs[hip]
+            lat = pb.head - mid; lat = lat - fwd * lat.dot(fwd)
+            leg = pbs[foot].tail - pb.head
+            sign = 1.0 if fwd.cross(leg).dot(lat) > 0 else -1.0
+            ang = math.radians(deg * amt * (1.0 + wobble)) * sign
+            P = pb.head.copy()
+            R = Matrix.Translation(P) @ Matrix.Rotation(ang, 4, fwd) @ Matrix.Translation(-P)
+            pb.matrix = R @ pb.matrix
+            bpy.context.view_layer.update()
+    z1 = min((W @ pbs[n].tail).z for n in feet)
+    root.location.z -= (z1 - z0)
+    bpy.context.view_layer.update()
+
+
+def _splits_amount(t):
+    """Design-time amount of the ice splits: the hook, 'her back legs shoot apart', and the loop ending."""
+    if t < 3.1 or t >= 167.5:
+        return 1.0
+    if 22.94 <= t <= 28.05:
+        return _smooth((t - 24.55) / 0.30)          # shoots apart on the word 'apart', held until 'Rewind!'
+    return 0.0
 
 
 CAM_KEYS = [
@@ -162,6 +207,7 @@ def _cam_at(t):
 
 
 def apply(shot, t):
+    t = TL.old(t)             # real voice time -> design time (see timeline.py)
     O = S.O
     cam = T.O['cam']
     cam_loc, cam_tgt, lens = _cam_at(t)
@@ -220,6 +266,22 @@ def apply(shot, t):
     O['waste_l'].rotation_euler = (0, math.radians(-28 * crack), 0)
     O['waste_r'].location = (0.68 + 0.85 * crack, 0, 2.75 - 1.1 * crack)
     O['waste_r'].rotation_euler = (0, math.radians(28 * crack), 0)
+
+    # Bunker silo: 'Seal it under plastic, tires touching tires' (design 89.82 - 92.70)
+    pl = O.get('bs_plastic')
+    if pl is not None:
+        u = _smooth((t - 89.95) / 0.8)
+        _set_vis(pl, t >= 89.95)
+        pl.location.z = 2.16 + 2.2 * (1.0 - u)
+    tires = O.get('_tires')
+    if tires is None:
+        tires = sorted([o for o in bpy.data.objects if o.name.startswith('tire_')], key=lambda o: (o.location.y, o.location.x))
+        O['_tires'] = tires
+    for k, tr in enumerate(tires):
+        t0 = 90.9 + 1.6 * k / max(1, len(tires) - 1)
+        v = _smooth((t - t0) / 0.18)
+        tr.hide_render = tr.hide_viewport = v <= 0.0
+        tr.scale = (max(v, 1e-3),) * 3
 
     infl = 0.55 + 0.25 * _smooth((t - 145.0) / 3.0)
     O['dig_dome'].scale = (1.0, 1.0, infl)
@@ -283,6 +345,10 @@ def apply(shot, t):
         mood, gaze, badge = 'bliss', (4, 2), None
 
     bpy.context.view_layer.update()
+    sp = _splits_amount(t)
+    skid = _smooth((t - 44.75) / 0.30) * (1.0 - _smooth((t - 47.7) / 0.3)) if 44.3 <= t <= 48.1 else 0.0
+    if sp > 0 or skid > 0:
+        _spread_legs(daisy, back=sp + 0.3 * skid, front=0.25 * sp + skid, wobble=0.06 * math.sin(t * 9.0) * (sp + skid))
     daisy_head = EC.RIGS['daisy']['anchor'].matrix_world.translation.copy()
     cam_loc, cam_tgt, lens = _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head)
     T.look(cam, cam_loc, cam_tgt, lens=lens)
