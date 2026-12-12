@@ -1,5 +1,8 @@
 name: Sync Preview (low-res frame every 0.5 s + camera audit)
 on:
+  push:
+    branches: [fix/full-sync-rebuild]
+    paths: ['preview_trigger.txt']
   workflow_dispatch:
     inputs:
       scale:
