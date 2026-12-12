@@ -218,12 +218,12 @@ CAM_KEYS = [
     (120.0,  (12.8, 1.0, 2.0),      (12.5, 6.2, 1.25),    38),
     # 120.7-132.7s: 12-Hour Heat Window -> Activity Collar + 2 a.m. Farmhouse Phone (9/10)
     (123.0,  (1.8, -3.2, 1.40),     (0.0, -0.8, 1.10),    40),
-    (125.8,  (16.5, -10.0, 2.6),    (18.8, -6.2, 2.2),    38),
+    (125.8,  (13.5, -15.5, 3.6),    (18.8, -6.2, 2.2),    34),     # outside the farmhouse walls
     (130.5,  (2.2, -3.6, 1.45),     (0.0, -0.6, 1.12),    40),
     # 132.7-143.9s: Fake Ending Orbit -> 15-Ton Manure Mountain + Cracking WASTE Stamp
     (133.8,  (16.0, -22.0, 14.0),   (0.0, -2.0, 1.5),     30),
-    (137.5,  (-4.5, -13.0, 3.8),    (-9.5, -6.5, 1.8),    36),
-    (142.5,  (-5.0, -12.5, 3.5),    (-9.5, -6.5, 1.9),    38),
+    (137.5,  (-1.5, -16.5, 7.0),    (-9.5, -6.5, 1.8),    30),     # high + wide: the pile grows, the stamp slams
+    (142.5,  (-1.0, -17.5, 6.5),    (-9.5, -6.5, 1.9),    30),
     # 143.9-157.1s: Underground Digester + Methane Microscope -> REAL BIOGAS ENGINE PISTONS -> Glowing Power (10/10)
     # (146.5 - 149.8s = Microscope Dive 2 at x=520)
     (150.2,  (-1.2, -19.5, 3.4),    (-4.2, -12.0, 1.25),  36),     # out of the genset roof
@@ -237,7 +237,7 @@ CAM_KEYS = [
 
 
 def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body):
-    if t < 3.05 or (22.5 <= t <= 34.7) or t >= 167.5:
+    if t < 3.05 or (12.7 <= t <= 34.7) or t >= 167.5:
         # face + legs (the splits / the grooves): aim between head and body, low 3/4 front angle
         c = (daisy_head + daisy_body) * 0.5
         return c + Vector((2.7, -3.9, 0.05)), c + Vector((0.0, 0.0, -0.10)), 30.0
@@ -416,7 +416,7 @@ def apply(shot, t):
         daisy.rotation_euler = (0, 0, math.radians(-50))
         N.play(daisy, t, [('Idle_Headlow', 0, 200, IDLE_SPEED)])
         mood, gaze, badge = 'tired', (-6, -12), '!'
-    elif 28.0 < t < 34.7:
+    elif (16.2 <= t < 22.5) or (28.0 < t < 34.7):
         daisy.location = (0.0, 0.0, 0.25 + z_off)
         daisy.rotation_euler = (0, 0, math.radians(-50))
         N.play(daisy, t, [('Idle_2', 0, 200, IDLE_SPEED)])

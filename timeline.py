@@ -15,7 +15,9 @@ assert len(_E) == len(_L), 'energy.json and lines.json must have one entry per s
 
 FPS = 60
 VOICE_END = _L[-1]['e']
-END_T = 172.91                      # length of voice.wav; the last frames hold the loop pose (design 167.5+)
+import wave as _wave
+with _wave.open(os.path.join(ROOT, 'voice.wav')) as _wv:
+    END_T = round(_wv.getnframes() / _wv.getframerate(), 2)      # length of voice.wav = length of the video
 DESIGN_END = 173.6
 
 _pairs = [(0.0, 0.0)]

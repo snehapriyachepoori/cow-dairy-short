@@ -299,13 +299,13 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         _rich(d, (int(164 * s), int(238 * s)), "MILK DROPS ▼", _font(16 * s), fill=(255, 235, 150, 255))
 
     # D. Grade-A Legal Stamp & 38°F Bulk Tank Badge (109.5 - 120.5s)
-    if 109.5 <= t <= 115.3:
+    if _safe_w('law', 'By law') <= tr <= _safe_w('batch', 'dump the whole batch') + 0.6:
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(345 * s), int(265 * s)),
                             radius=int(18 * s), fill=(200, 38, 48, 225))
         d = ImageDraw.Draw(im)
         _text_outline(d, (int(186 * s), int(208 * s)), "GRADE A LAW", _font(20 * s), fill=(255, 225, 90, 255), sw=int(2 * s))
         _text_outline(d, (int(186 * s), int(240 * s)), "≤ 45°F IN 2 HRS", _font(24 * s), sw=int(3 * s))
-    elif 115.3 < t <= 120.5:
+    elif _safe_w('chilled', 'chilled tank') <= tr <= _safe_w('tank', "That's the bulk tank") + 1.0:
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(270 * s), int(252 * s)),
                             radius=int(18 * s), fill=(22, 145, 210, 225))
         d = ImageDraw.Draw(im)

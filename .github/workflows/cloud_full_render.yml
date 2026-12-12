@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       total_frames:
-        description: 'Total frames at 60fps (default 10375 = 172.91s voice)'
+        description: 'Total frames at 60fps (empty = length of voice.wav x 60)'
         required: false
-        default: '10375'
+        default: ''
 
 jobs:
   render_chunk:
@@ -32,7 +32,11 @@ jobs:
 
       - name: Render & Composite Chunk ${{ matrix.chunk }} (Native 1440x2560 @ 60fps)
         run: |
-          TOTAL=${{ github.event.inputs.total_frames || '10375' }}
+          TOTAL=${{ github.event.inputs.total_frames }}
+          if [ -z "$TOTAL" ]; then
+            TOTAL=$(python3 -c "import wave; w=wave.open('voice.wav'); print(round(w.getnframes()/w.getframerate()*60))")
+          fi
+          echo "TOTAL frames = $TOTAL (from voice.wav length)"
           N=120
           C=${{ matrix.chunk }}
           START=$(( C * TOTAL / N ))
