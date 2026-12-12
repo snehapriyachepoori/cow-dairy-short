@@ -83,7 +83,7 @@ def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
     drop = 0.0
     # back legs: a true split - one hind leg slides forward, the other back (reads from the side and 3/4)
     # front legs: brace outward/forward (the skid)
-    for hip, deg, amt, axis, sgn in (('BackLeg.L', 38.0, back, lat_ax, 1.0), ('BackLeg.R', 38.0, back, lat_ax, -1.0),
+    for hip, deg, amt, axis, sgn in (('BackLeg.L', 52.0, back, lat_ax, 1.0), ('BackLeg.R', 52.0, back, lat_ax, -1.0),
                                      ('FrontUpperLeg.L', 26.0, front, lat_ax, 1.0), ('FrontUpperLeg.R', 26.0, front, fwd, 1.0)):
         if amt <= 0 or hip not in pbs:
             continue
@@ -109,6 +109,57 @@ def _clear_view(O, cam_loc, cam_tgt):
         v = p - cl; along = v.dot(d); perp = (v - d * along).length
         if v.length < 2.6 or (0.0 < along < L - 0.9 and perp < 1.35):
             _set_vis(c, False)
+
+
+# ---------------------------------------------------------------- build-ins: parts arrive ON the spoken line
+_BASE = {}
+
+
+def _kids(piv_name):
+    key = ('kids', piv_name)
+    if key not in _BASE:
+        piv = bpy.data.objects.get(piv_name)
+        kids = sorted(piv.children, key=lambda o: (o.location.x, o.location.y)) if piv else []
+        _BASE[key] = kids
+        for o in kids:
+            _BASE[o.name] = (tuple(o.location), tuple(o.scale))
+    return _BASE[key]
+
+
+def _build_in(objs, t, t0, spread, dur, mode='grow', axis=2, height=2.4):
+    """Stagger-arrive objects: 'grow' scales one axis 0 -> 1, 'pop' scales all axes with overshoot,
+    'drop' falls from `height` m above. Before its slot an object is hidden; after, it is at rest."""
+    n = len(objs)
+    for k, o in enumerate(objs):
+        if o.name not in _BASE:
+            _BASE[o.name] = (tuple(o.location), tuple(o.scale))
+        loc0, sc0 = _BASE[o.name]
+        if o.parent is not None and o.parent.hide_render:
+            continue
+        ts = t0 + (spread * k / max(1, n - 1) if n > 1 else 0.0)
+        u = (t - ts) / max(1e-3, dur)
+        if u <= 0.0:
+            o.hide_render = o.hide_viewport = True
+            for c in o.children_recursive: c.hide_render = c.hide_viewport = True
+            continue
+        o.hide_render = o.hide_viewport = False
+        for c in o.children_recursive: c.hide_render = c.hide_viewport = False
+        u = min(1.0, u)
+        sc = list(sc0); lc = list(loc0)
+        if mode == 'grow':
+            sc[axis] = sc0[axis] * max(1e-3, _smooth(u))
+        elif mode == 'pop':
+            v = N.back_out(u) if u < 1 else 1.0
+            sc = [x * max(1e-3, v) for x in sc0]
+        elif mode == 'drop':
+            lc[2] = loc0[2] + height * (1.0 - u * u)
+        o.scale = sc; o.location = lc
+
+
+def _rest(objs):
+    for o in objs:
+        if o.name in _BASE:
+            o.location, o.scale = _BASE[o.name]
 
 
 def _splits_amount(t):
@@ -253,7 +304,7 @@ def apply(shot, t):
 
     _set_vis(O['mud_sheet'], 12.7 <= t < 16.2)
     _set_vis(O['ghost_slab'], 15.6 <= t < 16.8)
-    _set_vis(O['barn_slab'], t < 3.1 or t >= 16.2)
+    _set_vis(O['barn_slab'], t < 3.1 or t >= 15.85)
     _set_vis(O['ice_sheet'], t < 3.1 or (20.8 <= t < 28.2) or t >= 167.5)
     _set_vis(O['grooves'], 28.3 <= t < 167.5)
     _set_vis(O['stall_loops'], 40.5 <= t < 167.5)
@@ -268,6 +319,51 @@ def apply(shot, t):
     _set_vis(O['daisy_collar'], 127.1 <= t < 167.5)
     _set_vis(O['power_glow'], 150.2 <= t < 167.5)
 
+    # ---- build-ins, each on its spoken line (design times = energy.json lines, mapped by timeline.py)
+    if 15.85 <= t < 17.2:
+        _build_in([O['barn_slab']], t, 15.9, 0.0, 0.8, 'grow')              # "So you pour a concrete floor"
+    else:
+        _rest([O['barn_slab']])
+    if 28.3 <= t < 31.6:
+        _build_in(_kids('grooves'), t, 28.4, 2.4, 0.35, 'grow', axis=1)     # "You cut grooves" - groove by groove
+    else:
+        _rest(_kids('grooves'))
+    if 40.5 <= t < 42.6:
+        _build_in(_kids('stall_loops'), t, 40.55, 0.9, 0.25, 'grow')        # loops swing up in a wave
+        _build_in(_kids('mattresses'), t, 41.1, 1.2, 0.35, 'drop')          # "plush rubber mattresses" drop in
+    else:
+        _rest(_kids('stall_loops')); _rest(_kids('mattresses'))
+    if 48.3 <= t < 50.8:
+        _build_in(_kids('sand_beds'), t, 48.5, 0.7, 1.2, 'grow')            # "fill every stall with deep, soft sand"
+    else:
+        _rest(_kids('sand_beds'))
+    if 55.4 <= t < 57.4:
+        kids = _kids('closed_barn_shell')
+        _build_in([o for o in kids if 'wall' in o.name], t, 55.6, 0.3, 0.6, 'grow')   # "add walls..."
+        _build_in([o for o in kids if 'roof' in o.name], t, 56.5, 0.0, 0.35, 'drop', height=3.0)   # "...and a roof"
+    else:
+        _rest(_kids('closed_barn_shell'))
+    if 66.0 <= t < 68.0:
+        _build_in(_kids('fans_group'), t, 66.15, 1.2, 0.3, 'pop')           # "Add giant fans overhead"
+    else:
+        _rest(_kids('fans_group'))
+    herd_drop = 9.0 <= t < 11.6
+    # manure mountain: "Fifteen tons of manure. Every. Single. Day!" grows in three pulses
+    mm = bpy.data.objects.get('manure_mound')
+    if mm is not None:
+        if 'manure_mound' not in _BASE: _BASE['manure_mound'] = (tuple(mm.location), tuple(mm.scale))
+        sc0 = _BASE['manure_mound'][1]
+        g = 0.18 + 0.82 * max(0.0, min(1.0, (_smooth((t - 135.9) / 0.3) + _smooth((t - 136.5) / 0.3) + _smooth((t - 137.0) / 0.35)) / 3.0))
+        mm.scale = [x * g for x in sc0]
+    # cornfield: "the leftover liquid feeds the cornfield" - corn shoots up in a wave
+    corn = _kids('cornfield')
+    if 141.8 <= t < 153.4:
+        for o in corn: o.scale = (_BASE[o.name][1][0], _BASE[o.name][1][1], _BASE[o.name][1][2] * 0.4)
+    elif 153.4 <= t < 156.2:
+        _build_in(corn, t, 153.5, 1.6, 0.6, 'grow')
+    else:
+        _rest(corn)
+
     for bl in O['fan_blades']:
         bl.rotation_euler = (t * 14.0, 0, 0)
     MC.animate_machines(O, t)
@@ -276,9 +372,11 @@ def apply(shot, t):
 
     # Cracking 3D Red WASTE Stamp at t >= 141.8 ("This farm gets paid by it!")
     crack = _smooth((t - 141.8) / 0.9) if t >= 141.8 else 0.0
-    O['waste_l'].location = (-0.68 - 0.85 * crack, 0, 2.75 - 1.1 * crack)
+    slam = 4.5 * (1.0 - _smooth((t - 138.05) / 0.22)) if t < 138.3 else 0.0
+    _set_vis(O['waste_l'], t >= 137.9); _set_vis(O['waste_r'], t >= 137.9)
+    O['waste_l'].location = (-0.68 - 0.85 * crack, 0, 2.75 - 1.1 * crack + slam)
     O['waste_l'].rotation_euler = (0, math.radians(-28 * crack), 0)
-    O['waste_r'].location = (0.68 + 0.85 * crack, 0, 2.75 - 1.1 * crack)
+    O['waste_r'].location = (0.68 + 0.85 * crack, 0, 2.75 - 1.1 * crack + slam)
     O['waste_r'].rotation_euler = (0, math.radians(28 * crack), 0)
 
     # Bunker silo: 'Seal it under plastic, tires touching tires' (design 89.82 - 92.70)
@@ -386,6 +484,14 @@ def apply(shot, t):
         if show_herd:
             clip = ('Eating', 'Idle', 'Idle_2')[i % 3]          # no 'Walk': the herd stands still, walking in place looked broken
             N.play(c, t + i * 0.7, [(clip, 0, 200, 0.35 + 0.05 * (i % 4))])
+            if c.name not in _BASE: _BASE[c.name] = (tuple(c.location), tuple(c.scale))
+            if herd_drop:
+                ts = 9.05 + 1.8 * ((i * 7) % len(O['herd'])) / max(1, len(O['herd']) - 1)
+                u = max(0.0, min(1.0, (t - ts) / 0.32))
+                _set_vis(c, u > 0.0)
+                c.location.z = _BASE[c.name][0][2] + 5.0 * (1.0 - u * u)
+            else:
+                c.location.z = _BASE[c.name][0][2]
     _clear_view(O, cam_loc, cam_tgt)
 
     bpy.context.view_layer.update()

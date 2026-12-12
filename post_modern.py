@@ -95,6 +95,94 @@ def _rich(d, xy, text, font, fill=(255, 255, 255, 255), stroke=None, sw=0):
         x += w
 
 
+# ---------------------------------------------------------------- word-timed cards (REAL voice time)
+import json as _json
+_WORDS = _json.load(open(os.path.join(ROOT, 'words.json'), encoding='utf-8'))
+_LINES = _json.load(open(os.path.join(ROOT, 'lines.json'), encoding='utf-8'))
+
+
+def _w(word, line_has):
+    """Real start time of `word` inside the first script line containing `line_has`."""
+    li = next(l['i'] for l in _LINES if line_has in l['line'])
+    return next(x['s'] for x in _WORDS if x.get('line') == li and x['w'].lower().strip('.,!?—"').startswith(word))
+
+
+def _safe_w(word, line_has):
+    try: return _w(word, line_has)
+    except StopIteration: return -1.0
+
+
+def _card(im, s, tr, t0, t1, text, bg, y=340, x0=28, w=None, h=64, size=24, sub=None, sub_col=(255, 235, 150, 255)):
+    """Pill card with a springy pop-in at real time t0, gone at t1."""
+    if not (t0 <= tr <= t1):
+        return im
+    u = _spring((tr - t0) / 0.35)
+    W = w or int(28 + _font(size * s).getlength(text) / s + 28)
+    hh = h + (24 if sub else 0)
+    cx = x0 + W / 2.0; cy = y + hh / 2.0
+    hw, hh2 = W * u / 2.0, hh * u / 2.0
+    if hw < 2: return im
+    im = _rounded_glass(im, (int((cx - hw) * s), int((cy - hh2) * s), int((cx + hw) * s), int((cy + hh2) * s)),
+                        radius=int(16 * s), fill=bg)
+    if u > 0.85:
+        d = ImageDraw.Draw(im)
+        _rich(d, (int(cx * s), int((y + 32) * s)), text, _font(size * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
+        if sub:
+            _rich(d, (int(cx * s), int((y + h + 6) * s)), sub, _font(16 * s), fill=sub_col)
+    return im
+
+
+def _story_cards(im, s, tr):
+    """The screenplay's quantitative cards, each on its spoken word."""
+    try:
+        T0 = _w('two', 'tilted two percent'); im = _card(im, s, tr, T0, T0 + 3.2, '2% SLOPE', (22, 145, 210, 225), sub='WATER DRAINS OFF →')
+        T0 = _w('half', 'You cut grooves'); im = _card(im, s, tr, T0, T0 + 3.6, '½ IN DEEP · 4 IN APART', (60, 64, 74, 230))
+        T0 = _w('twelve', 'twelve hours a day'); im = _card(im, s, tr, T0, T0 + 2.6, '12 H / DAY LYING DOWN', (22, 145, 210, 225))
+        T0 = _w('hay', 'Hay, corn'); im = _card(im, s, tr, T0, T0 + 3.2, 'HAY', (120, 150, 60, 235), x0=28)
+        T0 = _w('corn', 'Hay, corn'); im = _card(im, s, tr, T0, T0 + 2.8, 'CORN', (214, 160, 30, 235), x0=140)
+        T0 = _w('grain', 'Hay, corn'); im = _card(im, s, tr, T0, T0 + 2.4, 'GRAIN', (170, 110, 50, 235), x0=262)
+        T0 = _w('thirty', 'Thirty days later'); im = _card(im, s, tr, T0, T0 + 3.8, '30 DAYS LATER', (96, 70, 160, 230), sub='SOUR LIKE SAUERKRAUT')
+        T0 = _w('now', 'Now try milking'); T1 = _w('sunset', 'still be on cow')
+        if T0 <= tr <= T1 + 1.2:
+            n = 1 + int(11 * max(0.0, min(1.0, (tr - T0) / max(0.5, T1 - T0))))
+            im = _card(im, s, tr, T0, T1 + 1.2, f'{n} / 200 MILKED', (200, 38, 48, 230), sub='BY HAND, ALL DAY')
+        T0 = _w('sixty', 'sixty times a minute'); im = _card(im, s, tr, T0, T0 + 2.8, '60 / MIN', (34, 155, 82, 230), sub='PULL · REST · PULL')
+        T0 = _w('hundred', 'a hundred degrees'); im = _card(im, s, tr, T0, T0 + 2.6, '100°F MILK', (215, 45, 45, 230), sub='BACTERIA DOUBLE FAST')
+        T0 = _w('twelve', 'twelve hours, every'); T1 = _w('days', 'lose twenty-one')
+        if T0 <= tr <= T1 + 1.0:
+            im = _calendar(im, s, tr, T0, T1)
+        T0 = _w('buzzes', 'your phone buzzes'); im = _card(im, s, tr, T0, T0 + 3.0, 'HEAT ALERT · #101', (30, 32, 40, 235), sub='2:00 AM  ·  BREED HER NOW')
+        T0 = _w('chews', 'chews her cud'); T1 = _w('vet', 'call the vet')
+        if T0 <= tr <= T1 + 1.6:
+            low = tr >= _w('drops', 'If that number drops')
+            im = _card(im, s, tr, T0, T1 + 1.6, ('CUD CHEW  6.5 H ▼' if low else 'CUD CHEW  8 H / DAY'),
+                       (200, 38, 48, 230) if low else (34, 155, 82, 230), sub=('CALL THE VET ✓' if tr >= T1 else None))
+    except StopIteration:
+        pass
+    return im
+
+
+def _calendar(im, s, tr, t0, t1):
+    """21-day strip: one 12-hour sliver glows red, then the whole strip greys out ('you lose twenty-one days')."""
+    u = _spring((tr - t0) / 0.35)
+    x0, y0, cw, gap = 28, 372, 26, 4
+    W = 21 * (cw + gap) + 24
+    im = _rounded_glass(im, (int(x0 * s), int(y0 * s), int((x0 + W * u) * s), int((y0 + 86) * s)), radius=int(16 * s))
+    if u < 0.9: return im
+    d = ImageDraw.Draw(im)
+    lost = tr >= t1 - 0.6
+    d.text((int((x0 + 14) * s), int((y0 + 10) * s)), '21-DAY CYCLE' if not lost else '21 DAYS LOST', font=_font(15 * s),
+           fill=(255, 120, 110, 255) if lost else (210, 222, 235, 235))
+    for k in range(21):
+        cx = x0 + 12 + k * (cw + gap)
+        col = (90, 94, 104, 255)
+        if k == 10 and not lost: col = (235, 77, 75, 255)
+        d.rounded_rectangle((int(cx * s), int((y0 + 38) * s), int((cx + cw) * s), int((y0 + 72) * s)), radius=int(5 * s), fill=col)
+    if not lost:
+        d.text((int((x0 + 12 + 10 * (cw + gap) - 6) * s), int((y0 + 74) * s)), '12 H', font=_font(11 * s), fill=(255, 140, 130, 255))
+    return im
+
+
 def _profit_and_tricks(t):
     """Exact 173.6s Chatterbox energy.json timings: (profit 0..1, delta, tricks 0..10, active_label)."""
     if t < 3.1:
@@ -144,7 +232,8 @@ def _profit_and_tricks(t):
 
 def composite_frame(in_path, out_path, t, caption_text=None):
     """Apply modern 2D/2.5D motion graphics, glass HUD, charts, and captions onto a rendered PNG."""
-    t = TL.old(t)             # cards / HUD are keyed in design time; caption_text is already real-time
+    tr = t                    # real voice time (word-timed cards)
+    t = TL.old(t)             # cards / HUD below are keyed in design time; caption_text is already real-time
     im = Image.open(in_path).convert('RGBA')
     W, H = im.size
     s = W / 720.0
@@ -223,7 +312,7 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         _rich(d, (int(149 * s), int(216 * s)), "38°F SAFE ✓", _font(26 * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
 
     # E. 21-Day Heat Calendar & Activity Spike Graph (121.0 - 132.5s)
-    if 121.0 <= t <= 132.5:
+    if _safe_w('smart', 'wears a smart collar') <= tr <= _safe_w('collar', "That's the activity collar") + 1.0:
         cx0, cy0, cx1, cy1 = W - int(320 * s), int(180 * s), W - int(28 * s), int(345 * s)
         im = _rounded_glass(im, (cx0, cy0, cx1, cy1), radius=int(20 * s))
         d = ImageDraw.Draw(im)
@@ -246,6 +335,9 @@ def composite_frame(in_path, out_path, t, caption_text=None):
         im = _rounded_glass(im, (int(28 * s), int(180 * s), int(380 * s), int(252 * s)), radius=int(18 * s), fill=bg)
         d = ImageDraw.Draw(im)
         _rich(d, (int(204 * s), int(216 * s)), txt, _font(23 * s), stroke=(26, 22, 24, 255), sw=int(3 * s))
+
+    # 3b. Word-timed story cards from the screenplay
+    im = _story_cards(im, s, tr)
 
     # 4. Yellow "THAT'S THE ___" Part Label Pill (Upper-Middle Safe Zone)
     if label:
