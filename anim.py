@@ -287,6 +287,7 @@ def _cam_at(t):
 
 def apply(shot, t):
     t = TL.old(t)             # real voice time -> design time (see timeline.py)
+    EC.T_NOW['t'] = t
     O = S.O
     cam = T.O['cam']
     cam_loc, cam_tgt, lens = _cam_at(t)

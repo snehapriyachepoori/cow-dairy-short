@@ -406,6 +406,10 @@ def _set_vis(obj, show):
         c.hide_viewport = not show
 
 
+T_NOW = {}           # anim sets T_NOW['t'] each frame (drives blinking)
+BLINK_UP, BLINK_LO = -38.0, 4.0     # lid angles for a closed eye
+
+
 def set_expression(root, mood='normal', gaze=(0.0, 0.0), badge=None, cam_loc=None):
     """Apply one of 5 expressive moods to Daisy:
       mood: 'normal' | 'panic' | 'skeptical' | 'tired' | 'bliss'
@@ -459,6 +463,15 @@ def set_expression(root, mood='normal', gaze=(0.0, 0.0), badge=None, cam_loc=Non
         brow_z = 0.086
         brow_tilt = -10.0
 
+    # natural blink (not while panicking - those eyes stay huge): ~every 3 s, 0.16 s, a double blink now and then
+    tb = T_NOW.get('t')
+    if tb is not None and mood != 'panic':
+        k = 0.0
+        for per, ph in ((3.1, 0.0), (7.7, 1.3)):
+            x = (tb + ph) % per
+            if x < 0.16: k = max(k, math.sin(math.pi * x / 0.16))
+        up_lid_rot += (BLINK_UP - up_lid_rot) * k
+        lo_lid_rot += (BLINK_LO - lo_lid_rot) * k
     for side, sg in (('L', -1.0), ('R', 1.0)):
         rig['lids_up'][side].rotation_euler = (math.radians(up_lid_rot), 0, 0)
         rig['lids_lo'][side].rotation_euler = (math.radians(lo_lid_rot), 0, 0)
