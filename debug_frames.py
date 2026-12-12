@@ -3,7 +3,7 @@ import sys, os, json
 ROOT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ROOT)
 import bpy
 import scene as S, anim as AN, post_modern as PM
-TIMES = [0.5, 2.0, 24.0, 25.2, 26.5, 29.5, 33.0, 46.5, 93.5, 94.5, 96.0, 168.0, 171.0, 172.5]
+TIMES = [0.5, 2.0, 25.2, 26.5, 31.0, 46.5, 92.5, 95.0, 171.0, 172.4, 172.85]
 sc = S.build(); sc.render.resolution_percentage = 25; sc.eevee.taa_render_samples = 4
 W = json.load(open('words.json'))
 os.makedirs('dbg', exist_ok=True)

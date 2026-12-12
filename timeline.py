@@ -23,6 +23,11 @@ for e, l in zip(_E, _L):
     for new, old in ((l['s'], e['s']), (l['e'], e['e'])):
         if new > _pairs[-1][0] + 1e-3 and old > _pairs[-1][1] + 1e-3:
             _pairs.append((new, old))
+# the loop: Daisy snaps back to the ice splits on "ends up like-" (design 167.5 = loop pose), so the last
+# frame flows into frame 1 ("Wait-why is this cow doing the splits")
+_W = json.load(open(os.path.join(ROOT, 'words.json'), encoding='utf-8'))
+LOOP_T = next(w['s'] for w in reversed(_W) if w['w'].lower().startswith('ends'))
+_pairs = [p for p in _pairs if p[0] < LOOP_T - 0.05] + [(LOOP_T, 167.5)] + [p for p in _pairs if p[0] > LOOP_T + 0.05 and p[1] > 167.5]
 _pairs.append((END_T, DESIGN_END))
 _NEW = np.array([p[0] for p in _pairs]); _OLD = np.array([p[1] for p in _pairs])
 

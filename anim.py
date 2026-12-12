@@ -66,8 +66,8 @@ def _vlerp(va, vb, u):
 
 
 def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
-    """Splay the rigged cow's legs sideways (back = the ice splits, front = the mattress skid), 0..1 each.
-    Rotates each hip bone about the body's long axis, outward, then drops the body so the hooves stay ON the floor."""
+    """The ice splits (back, 0..1: one hind leg slides forward, the other back) and the mattress skid (front, 0..1).
+    Rotates hip bones about axes taken from the bones themselves, then sinks the hips so the hooves stay ON the floor."""
     arm = bpy.data.objects.get(root.get('arm') or '')
     if arm is None or (back <= 0 and front <= 0):
         return
@@ -76,31 +76,26 @@ def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
     if any(n not in pbs for n in need):
         return
     bpy.context.view_layer.update()
-    feet = [n for n in ('BackLowerLeg.L', 'BackLowerLeg.R', 'FrontLowerLeg.L', 'FrontLowerLeg.R') if n in pbs]
-    W = arm.matrix_world
-    z0 = min((W @ pbs[n].tail).z for n in feet)
-    # body axes from the bones themselves: lat = left hip -> right hip, up = foot -> hip, fwd = lat x up
     hl, hr = pbs['BackLeg.L'].head, pbs['BackLeg.R'].head
     lat_ax = (hl - hr).normalized()
     up_ax = (hl - pbs['BackLowerLeg.L'].tail).normalized()
     fwd = lat_ax.cross(up_ax).normalized()
-    mid = (pbs['Head'].head + pbs['Tail1'].head) * 0.5
-    for side in ('L', 'R'):
-        for hip, foot, amt, deg in (('BackLeg.' + side, 'BackLowerLeg.' + side, back, 42.0),
-                                     ('FrontUpperLeg.' + side, 'FrontLowerLeg.' + side, front, 30.0)):
-            if amt <= 0 or hip not in pbs or foot not in pbs:
-                continue
-            pb = pbs[hip]
-            lat = pb.head - mid; lat = lat - fwd * lat.dot(fwd)
-            leg = pbs[foot].tail - pb.head
-            sign = 1.0 if fwd.cross(leg).dot(lat) > 0 else -1.0
-            ang = math.radians(deg * amt * (1.0 + wobble)) * sign
-            P = pb.head.copy()
-            R = Matrix.Translation(P) @ Matrix.Rotation(ang, 4, fwd) @ Matrix.Translation(-P)
-            pb.matrix = R @ pb.matrix
-            bpy.context.view_layer.update()
-    z1 = min((W @ pbs[n].tail).z for n in feet)
-    root.location.z -= (z1 - z0)
+    drop = 0.0
+    # back legs: a true split - one hind leg slides forward, the other back (reads from the side and 3/4)
+    # front legs: brace outward/forward (the skid)
+    for hip, deg, amt, axis, sgn in (('BackLeg.L', 38.0, back, lat_ax, 1.0), ('BackLeg.R', 38.0, back, lat_ax, -1.0),
+                                     ('FrontUpperLeg.L', 26.0, front, lat_ax, 1.0), ('FrontUpperLeg.R', 26.0, front, fwd, 1.0)):
+        if amt <= 0 or hip not in pbs:
+            continue
+        pb = pbs[hip]
+        ang = math.radians(deg * amt * (1.0 + wobble)) * sgn
+        P = pb.head.copy()
+        R = Matrix.Translation(P) @ Matrix.Rotation(ang, 4, axis) @ Matrix.Translation(-P)
+        pb.matrix = R @ pb.matrix
+        bpy.context.view_layer.update()
+        if hip.startswith('Back'):
+            drop = max(drop, 0.95 * (1.0 - math.cos(ang)))
+    root.location.z -= drop                                   # hips sink as the legs open, hooves stay on the floor
     bpy.context.view_layer.update()
 
 
@@ -159,9 +154,9 @@ CAM_KEYS = [
     (80.5,   (-10.2, -2.8, 2.4),    (-11.5, 1.5, 1.55),   40),
     # 81.8-97.2s: Winter Corn -> Bunker Silo + Plastic + Tires (6/10)
     (84.0,   (-18.0, -6.0, 6.5),    (-22.5, 2.0, 1.5),    34),
-    (88.5,   (-6.8, -1.8, 8.2),     (-13.0, 9.5, 1.4),    30),     # high 3/4 on the whole bunker: pile, plastic, tires
-    (92.0,   (-7.2, -1.2, 7.6),     (-13.0, 9.5, 1.6),    30),
-    (96.5,   (-7.0, -1.6, 7.9),     (-13.0, 9.5, 1.4),    30),
+    (88.5,   (-19.5, 2.2, 7.8),     (-13.0, 9.5, 1.4),    30),     # high 3/4 from the far side: pile, plastic, tires, no barn
+    (92.0,   (-19.8, 2.8, 7.2),     (-13.0, 9.5, 1.6),    30),
+    (96.5,   (-19.4, 2.4, 7.6),     (-13.0, 9.5, 1.4),    30),
     # 97.4-108.1s: Hand Milking -> Herringbone Parlor + 60/min Pulsator Teat-Cup Cutaway (7/10)
     (100.0,  (12.0, -13.0, 1.5),    (10.0, -10.2, 1.0),   38),
     (103.5,  (12.1, -0.7, 1.35),    (11.5, 1.1, 1.15),    42),
