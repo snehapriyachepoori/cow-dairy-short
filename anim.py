@@ -72,14 +72,18 @@ def _spread_legs(root, back=0.0, front=0.0, wobble=0.0):
     if arm is None or (back <= 0 and front <= 0):
         return
     pbs = arm.pose.bones
-    need = ('Head', 'Tail1')
+    need = ('Head', 'Tail1', 'BackLeg.L', 'BackLeg.R', 'BackLowerLeg.L')
     if any(n not in pbs for n in need):
         return
     bpy.context.view_layer.update()
     feet = [n for n in ('BackLowerLeg.L', 'BackLowerLeg.R', 'FrontLowerLeg.L', 'FrontLowerLeg.R') if n in pbs]
     W = arm.matrix_world
     z0 = min((W @ pbs[n].tail).z for n in feet)
-    fwd = (pbs['Head'].head - pbs['Tail1'].head).normalized()
+    # body axes from the bones themselves: lat = left hip -> right hip, up = foot -> hip, fwd = lat x up
+    hl, hr = pbs['BackLeg.L'].head, pbs['BackLeg.R'].head
+    lat_ax = (hl - hr).normalized()
+    up_ax = (hl - pbs['BackLowerLeg.L'].tail).normalized()
+    fwd = lat_ax.cross(up_ax).normalized()
     mid = (pbs['Head'].head + pbs['Tail1'].head) * 0.5
     for side in ('L', 'R'):
         for hip, foot, amt, deg in (('BackLeg.' + side, 'BackLowerLeg.' + side, back, 42.0),
@@ -155,9 +159,9 @@ CAM_KEYS = [
     (80.5,   (-10.2, -2.8, 2.4),    (-11.5, 1.5, 1.55),   40),
     # 81.8-97.2s: Winter Corn -> Bunker Silo + Plastic + Tires (6/10)
     (84.0,   (-18.0, -6.0, 6.5),    (-22.5, 2.0, 1.5),    34),
-    (88.5,   (-10.6, 2.2, 5.4),     (-13.0, 9.5, 1.6),    34),     # moved out of the barn trusses
-    (92.0,   (-10.8, 2.8, 4.8),     (-13.0, 9.5, 2.0),    36),
-    (96.5,   (-10.4, 2.0, 5.2),     (-13.0, 9.5, 1.6),    36),
+    (88.5,   (-6.8, -1.8, 8.2),     (-13.0, 9.5, 1.4),    30),     # high 3/4 on the whole bunker: pile, plastic, tires
+    (92.0,   (-7.2, -1.2, 7.6),     (-13.0, 9.5, 1.6),    30),
+    (96.5,   (-7.0, -1.6, 7.9),     (-13.0, 9.5, 1.4),    30),
     # 97.4-108.1s: Hand Milking -> Herringbone Parlor + 60/min Pulsator Teat-Cup Cutaway (7/10)
     (100.0,  (12.0, -13.0, 1.5),    (10.0, -10.2, 1.0),   38),
     (103.5,  (12.1, -0.7, 1.35),    (11.5, 1.1, 1.15),    42),
@@ -186,10 +190,11 @@ CAM_KEYS = [
 ]
 
 
-def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head):
-    if t < 3.05 or (22.5 <= t <= 28.0) or t >= 167.5:
-        # wide enough to see the splits (face + legs), low 3/4 front angle
-        return daisy_head + Vector((2.55, -3.75, -0.12)), daisy_head + Vector((0.10, 0.0, -0.62)), 33.0
+def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body):
+    if t < 3.05 or (22.5 <= t <= 34.7) or t >= 167.5:
+        # face + legs (the splits / the grooves): aim between head and body, low 3/4 front angle
+        c = (daisy_head + daisy_body) * 0.5
+        return c + Vector((2.7, -3.9, 0.05)), c + Vector((0.0, 0.0, -0.10)), 30.0
     if 3.05 <= t <= 8.5:          # cut on the rewind straight to the pasture (the glide flew through Daisy)
         return daisy_head + Vector((2.2, -3.1, 0.45)), daisy_head + Vector((0.35, -0.15, -0.25)), 36.0
     if 34.7 <= t <= 62.2:
@@ -197,7 +202,7 @@ def _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head):
         return daisy_head + off, daisy_head + Vector((0.15, 0.0, -0.14)), 38.0
     if 70.0 <= t <= 74.8:
         return daisy_head + Vector((1.70, -2.45, 0.35)), daisy_head + Vector((0.05, 0.0, -0.15)), 38.0
-    if (120.7 <= t <= 124.0) or (127.5 <= t <= 132.5) or (157.2 <= t <= 164.8):
+    if (120.7 <= t <= 124.0) or (127.5 <= t <= 132.5) or (157.2 <= t < 167.5):
         return daisy_head + Vector((1.80, -2.55, 0.30)), daisy_head + Vector((0.05, 0.0, -0.12)), 38.0
     return cam_loc, cam_tgt, lens
 
@@ -369,7 +374,8 @@ def apply(shot, t):
     if sp > 0 or skid > 0:
         _spread_legs(daisy, back=sp + 0.3 * skid, front=0.25 * sp + skid, wobble=0.06 * math.sin(t * 9.0) * (sp + skid))
     daisy_head = EC.RIGS['daisy']['anchor'].matrix_world.translation.copy()
-    cam_loc, cam_tgt, lens = _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head)
+    daisy_body = Vector(daisy.location) + Vector((0.0, 0.0, 0.75))
+    cam_loc, cam_tgt, lens = _face_first_override(t, cam_loc, cam_tgt, lens, daisy_head, daisy_body)
     T.look(cam, cam_loc, cam_tgt, lens=lens)
     if 56.0 <= t <= 69.5:
         O['therm'].location = daisy_head + Vector((-0.85, 0.55, -0.55))
